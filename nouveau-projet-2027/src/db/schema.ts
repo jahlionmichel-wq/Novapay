@@ -133,20 +133,12 @@ export const supportSettings = pgTable("support_settings", {
   id: serial("id").primaryKey(),
   supportLabel: text("support_label")
     .notNull()
-    .default("Support Officiel Crypto & FaucetPay"),
-  supportHandle: text("support_handle")
-    .notNull()
-    .default("@NovaPaySupport"),
-  supportUrl: text("support_url")
-    .notNull()
-    .default("https://t.me/NovaPaySupport"),
+    .default("Support officiel à configurer"),
+  supportHandle: text("support_handle").notNull().default(""),
+  supportUrl: text("support_url").notNull().default(""),
   groupLabel: text("group_label")
     .notNull()
-    .default("Groupe Officiel Membres VIP"),
-  groupUrl: text("group_url")
-    .notNull()
-    .default("https://t.me/NovaPayVIP"),
-  supportHours: text("support_hours")
-    .notNull()
-    .default("7j/7 · 08h00 – 22h00 UTC"),
+    .default("Groupe officiel à configurer"),
+  groupUrl: text("group_url").notNull().default(""),
+  supportHours: text("support_hours").notNull().default(""),
 });

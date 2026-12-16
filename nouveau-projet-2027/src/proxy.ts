@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const TOKEN_HEADER = "x-ht-token";
-const PATH_HEADER = "x-ht-path";
-
 /**
- * 1) CORS for every non-static route: the embedded preview may render the app
- *    inside a sandboxed iframe (opaque origin) where API and RSC requests are
- *    treated as cross-origin. Auth never relies on credentials for CORS
- *    requests (token header / query), so "*" is safe.
- * 2) Session token bridge: a `_t` query parameter is forwarded to the app as
- *    the x-ht-token header, so server components and API routes can read the
- *    session even when cookies / storage are unavailable.
+ * CORS layer for the API.
+ *
+ * The embedded preview can render the app inside a sandboxed iframe (opaque
+ * origin). In that case every call to /api/* is treated as cross-origin and
+ * the browser blocks it unless the server answers the preflight and sends
+ * Access-Control-Allow-* headers. Authentication uses a Bearer token (no
+ * cookies / no credentials), so allowing any origin does not expose sessions.
  */
 function corsHeaders(req: NextRequest): Record<string, string> {
   const requested = req.headers.get("access-control-request-headers");
@@ -18,8 +15,7 @@ function corsHeaders(req: NextRequest): Record<string, string> {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
     "Access-Control-Allow-Headers":
-      requested ||
-      `Content-Type, Authorization, ${TOKEN_HEADER}, e2b-traffic-access-token`,
+      requested || "Content-Type, Authorization, e2b-traffic-access-token",
     "Access-Control-Max-Age": "86400",
   };
 }
@@ -29,20 +25,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse(null, { status: 204, headers: corsHeaders(req) });
   }
 
-  const url = req.nextUrl;
-  const requestHeaders = new Headers(req.headers);
-
-  const t = url.searchParams.get("_t");
-  if (t && /^[a-f0-9]{32,128}$/i.test(t) && !requestHeaders.get(TOKEN_HEADER)) {
-    requestHeaders.set(TOKEN_HEADER, t);
-  }
-
-  const cleanParams = new URLSearchParams(url.search);
-  cleanParams.delete("_t");
-  const qs = cleanParams.toString();
-  requestHeaders.set(PATH_HEADER, url.pathname + (qs ? `?${qs}` : ""));
-
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  const res = NextResponse.next();
   for (const [key, value] of Object.entries(corsHeaders(req))) {
     res.headers.set(key, value);
   }
@@ -50,5 +33,8 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
+  // API calls + page / RSC navigation requests (Next.js client-side routing
+  // fetches "?_rsc=" payloads, which are also cross-origin inside the
+  // sandboxed preview iframe). Static assets are handled in next.config.ts.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

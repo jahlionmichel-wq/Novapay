@@ -51,6 +51,15 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "ID canal invalide." }, { status: 400 });
     }
 
+    const [existing] = await db
+      .select()
+      .from(paymentChannels)
+      .where(eq(paymentChannels.id, id))
+      .limit(1);
+    if (!existing) {
+      return NextResponse.json({ error: "Canal de paiement introuvable." }, { status: 404 });
+    }
+
     const updates: Partial<typeof paymentChannels.$inferInsert> = {};
     if (typeof body.name === "string" && body.name.trim()) {
       updates.name = body.name.trim();
@@ -58,7 +67,7 @@ export async function PUT(req: NextRequest) {
     if (typeof body.network === "string" && body.network.trim()) {
       updates.network = body.network.trim();
     }
-    if (typeof body.wallet_or_email === "string" && body.wallet_or_email.trim()) {
+    if (typeof body.wallet_or_email === "string") {
       updates.walletOrEmail = body.wallet_or_email.trim();
     }
     if (typeof body.account_label === "string") {
@@ -69,6 +78,23 @@ export async function PUT(req: NextRequest) {
     }
     if (typeof body.min_withdraw === "number" && body.min_withdraw > 0) {
       updates.minWithdrawCents = Math.round(body.min_withdraw * 100);
+    }
+
+    const nextWallet = updates.walletOrEmail ?? existing.walletOrEmail;
+    const nextDepositEnabled =
+      typeof body.deposit_enabled === "boolean"
+        ? body.deposit_enabled
+        : existing.depositEnabled;
+    const nextWithdrawEnabled =
+      typeof body.withdraw_enabled === "boolean"
+        ? body.withdraw_enabled
+        : existing.withdrawEnabled;
+
+    if ((nextDepositEnabled || nextWithdrawEnabled) && !nextWallet.trim()) {
+      return NextResponse.json(
+        { error: "Ajoutez une adresse réelle Wallet / FaucetPay avant d’activer ce canal." },
+        { status: 400 }
+      );
     }
     if (typeof body.deposit_enabled === "boolean") {
       updates.depositEnabled = body.deposit_enabled;

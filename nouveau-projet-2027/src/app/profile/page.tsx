@@ -117,15 +117,15 @@ function ProfileContent() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-          <UserCircle2 className="w-6 h-6 text-[#A78BFA]" />
+        <h1 className="text-2xl font-extrabold text-[#1E1B4B] flex items-center gap-2">
+          <UserCircle2 className="w-6 h-6 text-[#7C3AED]" />
           <span>{t("profileTitle")}</span>
         </h1>
       </div>
 
       {/* Identity Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#4338CA] to-[#6D28D9] text-white p-6 flex items-center gap-4 shadow-md">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#A78BFA] to-[#22D3EE] flex items-center justify-center text-2xl font-extrabold shrink-0">
+      <div className="rounded-3xl bg-gradient-to-br from-[#1E1B4B] to-[#312E81] text-white p-6 flex items-center gap-4 shadow-md">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#22D3EE] flex items-center justify-center text-2xl font-extrabold shrink-0">
           {(user?.full_name || "H").slice(0, 1).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ function ProfileContent() {
             {user?.member_code} · {user?.email}
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#22D3EE] text-[#06121F] text-[11px] font-extrabold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#22D3EE] text-[#1E1B4B] text-[11px] font-extrabold">
               <Award className="w-3.5 h-3.5" />
               {user?.active_plan_code
                 ? `VIP ${user.active_plan_code}`
@@ -150,25 +150,25 @@ function ProfileContent() {
       </div>
 
       {/* Language Switcher */}
-      <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5 flex items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#DDD6FE] p-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <Globe className="w-5 h-5 text-[#A78BFA]" />
+          <Globe className="w-5 h-5 text-[#7C3AED]" />
           <div>
-            <div className="font-bold text-sm text-white">
+            <div className="font-bold text-sm text-[#1E1B4B]">
               {t("languagePref")}
             </div>
-            <div className="text-xs text-slate-400">Français / English</div>
+            <div className="text-xs text-slate-500">Français / English</div>
           </div>
         </div>
 
-        <div className="flex bg-white/10 p-1 rounded-xl">
+        <div className="flex bg-[#EDE9FE] p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setLang("fr")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
               lang === "fr"
-                ? "bg-[#0F1629]/90 text-white shadow-xs"
-                : "text-slate-300"
+                ? "bg-white text-[#1E1B4B] shadow-xs"
+                : "text-slate-600"
             }`}
           >
             Français
@@ -178,8 +178,8 @@ function ProfileContent() {
             onClick={() => setLang("en")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
               lang === "en"
-                ? "bg-[#0F1629]/90 text-white shadow-xs"
-                : "text-slate-300"
+                ? "bg-white text-[#1E1B4B] shadow-xs"
+                : "text-slate-600"
             }`}
           >
             English
@@ -190,22 +190,22 @@ function ProfileContent() {
       {/* Profile & Wallets Form */}
       <form
         onSubmit={handleSaveProfile}
-        className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5 sm:p-6 space-y-4"
+        className="bg-white rounded-2xl border border-[#DDD6FE] p-5 sm:p-6 space-y-4"
       >
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             {t("email")}
           </label>
           <input
             type="email"
             disabled
             value={user?.email || ""}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm text-slate-400"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] text-sm text-slate-500"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             {t("fullName")}
           </label>
           <input
@@ -214,12 +214,12 @@ function ProfileContent() {
             maxLength={80}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-sm focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             E-mail ou Pseudo FaucetPay par défaut
           </label>
           <input
@@ -228,12 +228,12 @@ function ProfileContent() {
             value={faucetpayEmail}
             onChange={(e) => setFaucetpayEmail(e.target.value)}
             placeholder="votre-email@faucetpay.io"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             Adresse Wallet Crypto (USDT TRC20 / BEP20) par défaut
           </label>
           <input
@@ -242,12 +242,12 @@ function ProfileContent() {
             value={cryptoWallet}
             onChange={(e) => setCryptoWallet(e.target.value)}
             placeholder="TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             Contact Telegram / WhatsApp (optionnel)
           </label>
           <input
@@ -256,7 +256,7 @@ function ProfileContent() {
             value={telegramHandle}
             onChange={(e) => setTelegramHandle(e.target.value)}
             placeholder="@votre_telegram"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-sm focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
           />
         </div>
 
@@ -273,10 +273,10 @@ function ProfileContent() {
       {/* Change Password */}
       <form
         onSubmit={handlePasswordChange}
-        className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5 sm:p-6 space-y-3.5"
+        className="bg-white rounded-2xl border border-[#DDD6FE] p-5 sm:p-6 space-y-3.5"
       >
-        <div className="flex items-center gap-2 font-extrabold text-sm text-white">
-          <KeyRound className="w-4 h-4 text-[#A78BFA]" />
+        <div className="flex items-center gap-2 font-extrabold text-sm text-[#1E1B4B]">
+          <KeyRound className="w-4 h-4 text-[#7C3AED]" />
           <span>Modifier mon mot de passe</span>
         </div>
 
@@ -288,7 +288,7 @@ function ProfileContent() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Nouveau mot de passe"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-xs sm:text-sm"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-xs sm:text-sm"
           />
           <input
             type="password"
@@ -297,14 +297,14 @@ function ProfileContent() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Confirmer le mot de passe"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-xs sm:text-sm"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-xs sm:text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={savingPwd}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-[#1E1B4B] hover:bg-slate-800 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
         >
           {savingPwd ? t("loading") : "Mettre à jour mon mot de passe"}
         </button>
@@ -318,7 +318,7 @@ function ProfileContent() {
           await signOut();
           router.replace("/login");
         }}
-        className="w-full py-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 hover:bg-rose-400/20 text-rose-300 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        className="w-full py-3 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
       >
         <LogOut className="w-4 h-4" />
         <span>{t("signOut")}</span>

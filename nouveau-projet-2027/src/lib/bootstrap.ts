@@ -1,5 +1,11 @@
-import { sql, count } from "drizzle-orm";
-import { db, users, vipPlans, paymentChannels, supportSettings } from "@/db";
+import { sql, count, eq, and } from "drizzle-orm";
+import {
+  db,
+  users,
+  vipPlans,
+  paymentChannels,
+  supportSettings,
+} from "@/db";
 import { hashPassword } from "./auth";
 
 const globalForInit = globalThis as typeof globalThis & {
@@ -7,26 +13,12 @@ const globalForInit = globalThis as typeof globalThis & {
   __htBootstrapCheckedAt?: number;
 };
 
-/** Échelle des paliers VIP (V1 → V8). */
-export const VIP_PLAN_NAMES = [
-  "Nova Moyen",
-  "Nova Confort",
-  "Nova Premium",
-  "Nova Élite",
-  "Nova Prestige",
-  "Nova Fortune",
-  "Nova Millionnaire",
-  "Nova Billionaire",
-] as const;
-
-/** Marqueur des adresses de réception à remplacer par l’administrateur. */
-export const ADDRESS_PLACEHOLDER = "À CONFIGURER";
-
 export function getUtcCycleDate(date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }
 
 async function runBootstrap(): Promise<void> {
+  // Ensure schema tables exist safely
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -137,63 +129,154 @@ async function runBootstrap(): Promise<void> {
     CREATE TABLE IF NOT EXISTS support_settings (
       id SERIAL PRIMARY KEY,
       support_label TEXT NOT NULL DEFAULT 'Support Officiel Crypto & FaucetPay',
-      support_handle TEXT NOT NULL DEFAULT '',
-      support_url TEXT NOT NULL DEFAULT '',
+      support_handle TEXT NOT NULL DEFAULT '@NovaPaySupport',
+      support_url TEXT NOT NULL DEFAULT 'https://t.me/NovaPaySupport',
       group_label TEXT NOT NULL DEFAULT 'Groupe Officiel Membres VIP',
-      group_url TEXT NOT NULL DEFAULT '',
+      group_url TEXT NOT NULL DEFAULT 'https://t.me/NovaPayVIP',
       support_hours TEXT NOT NULL DEFAULT '7j/7 · 08h00 – 22h00 UTC'
     );
   `);
 
-  // 1. Paliers VIP en USD ($)
+  // 1. Seed VIP Plans in USD ($)
   const [{ value: plansCount }] = await db.select({ value: count() }).from(vipPlans);
   if (plansCount === 0) {
-    const tranches = [
-      { key: "decouverte", fr: "Tranche 1 · Découverte", en: "Tier 1 · Discovery" },
-      { key: "croissance", fr: "Tranche 2 · Croissance", en: "Tier 2 · Growth" },
-      { key: "prestige", fr: "Tranche 3 · Prestige", en: "Tier 3 · Prestige" },
-      { key: "sommet", fr: "Tranche 4 · Summit", en: "Tier 4 · Summit" },
-    ];
-    tranches[3].fr = "Tranche 4 · Sommet";
-    const prices = [500, 1500, 3500, 7500, 15000, 30000, 60000, 120000];
-    const dailyGains = [40, 120, 280, 600, 1200, 2400, 4800, 9600];
-
-    await db.insert(vipPlans).values(
-      VIP_PLAN_NAMES.map((name, i) => {
-        const tranche = tranches[Math.floor(i / 2)];
-        return {
-          code: `V${i + 1}`,
-          name,
-          tranche: tranche.key,
-          trancheLabelFr: tranche.fr,
-          trancheLabelEn: tranche.en,
-          priceCents: prices[i],
-          dailyGainCents: dailyGains[i],
-          perTaskGainCents: Math.round(dailyGains[i] / 10),
-          tasksPerDay: 10,
-          durationDays: 160,
-          badge: `VIP ${i + 1}`,
-          sortOrder: i + 1,
-          isActive: true,
-        };
-      })
-    );
+    await db.insert(vipPlans).values([
+      {
+        code: "V1",
+        name: "NOVA Moyen",
+        tranche: "decouverte",
+        trancheLabelFr: "Tranche 1 · Découverte",
+        trancheLabelEn: "Tier 1 · Discovery",
+        priceCents: 500, // $5.00
+        dailyGainCents: 40, // $0.40 / day
+        perTaskGainCents: 4, // $0.04 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 1",
+        sortOrder: 1,
+        isActive: true,
+      },
+      {
+        code: "V2",
+        name: "NOVA Bronze",
+        tranche: "decouverte",
+        trancheLabelFr: "Tranche 1 · Découverte",
+        trancheLabelEn: "Tier 1 · Discovery",
+        priceCents: 1500, // $15.00
+        dailyGainCents: 120, // $1.20 / day
+        perTaskGainCents: 12, // $0.12 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 2",
+        sortOrder: 2,
+        isActive: true,
+      },
+      {
+        code: "V3",
+        name: "NOVA Silver",
+        tranche: "croissance",
+        trancheLabelFr: "Tranche 2 · Croissance",
+        trancheLabelEn: "Tier 2 · Growth",
+        priceCents: 3500, // $35.00
+        dailyGainCents: 280, // $2.80 / day
+        perTaskGainCents: 28, // $0.28 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 3",
+        sortOrder: 3,
+        isActive: true,
+      },
+      {
+        code: "V4",
+        name: "NOVA Gold",
+        tranche: "croissance",
+        trancheLabelFr: "Tranche 2 · Croissance",
+        trancheLabelEn: "Tier 2 · Growth",
+        priceCents: 7500, // $75.00
+        dailyGainCents: 600, // $6.00 / day
+        perTaskGainCents: 60, // $0.60 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 4",
+        sortOrder: 4,
+        isActive: true,
+      },
+      {
+        code: "V5",
+        name: "NOVA Platinum",
+        tranche: "prestige",
+        trancheLabelFr: "Tranche 3 · Prestige",
+        trancheLabelEn: "Tier 3 · Prestige",
+        priceCents: 15000, // $150.00
+        dailyGainCents: 1200, // $12.00 / day
+        perTaskGainCents: 120, // $1.20 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 5",
+        sortOrder: 5,
+        isActive: true,
+      },
+      {
+        code: "V6",
+        name: "NOVA Diamond",
+        tranche: "prestige",
+        trancheLabelFr: "Tranche 3 · Prestige",
+        trancheLabelEn: "Tier 3 · Prestige",
+        priceCents: 30000, // $300.00
+        dailyGainCents: 2400, // $24.00 / day
+        perTaskGainCents: 240, // $2.40 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 6",
+        sortOrder: 6,
+        isActive: true,
+      },
+      {
+        code: "V7",
+        name: "NOVA Millionnaire",
+        tranche: "sommet",
+        trancheLabelFr: "Tranche 4 · Sommet",
+        trancheLabelEn: "Tier 4 · Summit",
+        priceCents: 60000, // $600.00
+        dailyGainCents: 4800, // $48.00 / day
+        perTaskGainCents: 480, // $4.80 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 7",
+        sortOrder: 7,
+        isActive: true,
+      },
+      {
+        code: "V8",
+        name: "NOVA Billionaire",
+        tranche: "sommet",
+        trancheLabelFr: "Tranche 4 · Sommet",
+        trancheLabelEn: "Tier 4 · Summit",
+        priceCents: 120000, // $1,200.00
+        dailyGainCents: 9600, // $96.00 / day
+        perTaskGainCents: 960, // $9.60 / task
+        tasksPerDay: 10,
+        durationDays: 160,
+        badge: "VIP 8",
+        sortOrder: 8,
+        isActive: true,
+      },
+    ]);
   }
 
-  // 1b. Renommage des anciens libellés (bases existantes)
-  await db.execute(sql`
-    UPDATE vip_plans SET name = CASE code
-      WHEN 'V1' THEN ${VIP_PLAN_NAMES[0]} WHEN 'V2' THEN ${VIP_PLAN_NAMES[1]}
-      WHEN 'V3' THEN ${VIP_PLAN_NAMES[2]} WHEN 'V4' THEN ${VIP_PLAN_NAMES[3]}
-      WHEN 'V5' THEN ${VIP_PLAN_NAMES[4]} WHEN 'V6' THEN ${VIP_PLAN_NAMES[5]}
-      WHEN 'V7' THEN ${VIP_PLAN_NAMES[6]} WHEN 'V8' THEN ${VIP_PLAN_NAMES[7]}
-      ELSE name END
-    WHERE name LIKE 'Nova Task %' OR name LIKE 'Horizon Task %'
-  `);
+  // Keep the existing VIP codes, prices and rewards; only refresh their display names.
+  await Promise.all([
+    db.update(vipPlans).set({ name: "NOVA Moyen" }).where(eq(vipPlans.code, "V1")),
+    db.update(vipPlans).set({ name: "NOVA Bronze" }).where(eq(vipPlans.code, "V2")),
+    db.update(vipPlans).set({ name: "NOVA Silver" }).where(eq(vipPlans.code, "V3")),
+    db.update(vipPlans).set({ name: "NOVA Gold" }).where(eq(vipPlans.code, "V4")),
+    db.update(vipPlans).set({ name: "NOVA Platinum" }).where(eq(vipPlans.code, "V5")),
+    db.update(vipPlans).set({ name: "NOVA Diamond" }).where(eq(vipPlans.code, "V6")),
+    db.update(vipPlans).set({ name: "NOVA Millionnaire" }).where(eq(vipPlans.code, "V7")),
+    db.update(vipPlans).set({ name: "NOVA Billionaire" }).where(eq(vipPlans.code, "V8")),
+  ]);
 
-  // 2. Canaux de paiement Crypto & FaucetPay.
-  //    Les adresses de réception doivent être saisies par l’administrateur ;
-  //    les dépôts restent désactivés tant que ce n’est pas fait.
+  // 2. Seed Crypto & FaucetPay Payment Channels
   const [{ value: channelsCount }] = await db
     .select({ value: count() })
     .from(paymentChannels);
@@ -204,12 +287,12 @@ async function runBootstrap(): Promise<void> {
         name: "FaucetPay (USDT / TRX / LTC Instant)",
         channelType: "faucetpay",
         network: "FaucetPay Instant (0 frais réseau)",
-        walletOrEmail: `${ADDRESS_PLACEHOLDER} · e-mail FaucetPay`,
-        accountLabel: "Compte Marchand FaucetPay Officiel",
-        minDepositCents: 500,
-        minWithdrawCents: 200,
+        walletOrEmail: "",
+        accountLabel: "À configurer par l’administrateur",
+        minDepositCents: 500, // $5.00
+        minWithdrawCents: 200, // $2.00
         depositEnabled: false,
-        withdrawEnabled: true,
+        withdrawEnabled: false,
         sortOrder: 1,
       },
       {
@@ -217,12 +300,12 @@ async function runBootstrap(): Promise<void> {
         name: "USDT (TRC20 · Réseau TRON)",
         channelType: "crypto",
         network: "TRON (TRC20)",
-        walletOrEmail: `${ADDRESS_PLACEHOLDER} · adresse USDT TRC20`,
-        accountLabel: "Trésorerie USDT TRC20 Officielle",
-        minDepositCents: 500,
-        minWithdrawCents: 500,
+        walletOrEmail: "",
+        accountLabel: "À configurer par l’administrateur",
+        minDepositCents: 500, // $5.00
+        minWithdrawCents: 500, // $5.00
         depositEnabled: false,
-        withdrawEnabled: true,
+        withdrawEnabled: false,
         sortOrder: 2,
       },
       {
@@ -230,12 +313,12 @@ async function runBootstrap(): Promise<void> {
         name: "USDT (BEP20 · BNB Smart Chain)",
         channelType: "crypto",
         network: "BNB Smart Chain (BEP20)",
-        walletOrEmail: `${ADDRESS_PLACEHOLDER} · adresse USDT BEP20`,
-        accountLabel: "Trésorerie USDT BEP20 Officielle",
-        minDepositCents: 500,
-        minWithdrawCents: 500,
+        walletOrEmail: "",
+        accountLabel: "À configurer par l’administrateur",
+        minDepositCents: 500, // $5.00
+        minWithdrawCents: 500, // $5.00
         depositEnabled: false,
-        withdrawEnabled: true,
+        withdrawEnabled: false,
         sortOrder: 3,
       },
       {
@@ -243,12 +326,12 @@ async function runBootstrap(): Promise<void> {
         name: "TRON (TRX · Réseau TRC20)",
         channelType: "crypto",
         network: "TRON (TRC20 / FaucetPay)",
-        walletOrEmail: `${ADDRESS_PLACEHOLDER} · adresse TRX`,
-        accountLabel: "Wallet TRX Officiel (Conversion auto en $)",
+        walletOrEmail: "",
+        accountLabel: "À configurer par l’administrateur",
         minDepositCents: 500,
         minWithdrawCents: 200,
         depositEnabled: false,
-        withdrawEnabled: true,
+        withdrawEnabled: false,
         sortOrder: 4,
       },
       {
@@ -256,53 +339,106 @@ async function runBootstrap(): Promise<void> {
         name: "Litecoin (LTC · On-Chain / FaucetPay)",
         channelType: "crypto",
         network: "Litecoin Mainnet",
-        walletOrEmail: `${ADDRESS_PLACEHOLDER} · adresse LTC`,
-        accountLabel: "Wallet Litecoin Officiel (Conversion auto en $)",
+        walletOrEmail: "",
+        accountLabel: "À configurer par l’administrateur",
         minDepositCents: 500,
         minWithdrawCents: 500,
         depositEnabled: false,
-        withdrawEnabled: true,
+        withdrawEnabled: false,
         sortOrder: 5,
       },
     ]);
   }
 
-  // 3. Paramètres du support (liens à renseigner dans l’administration)
+  // 3. Seed Support Settings
   const [{ value: supportCount }] = await db
     .select({ value: count() })
     .from(supportSettings);
   if (supportCount === 0) {
     await db.insert(supportSettings).values({
-      supportLabel: "Support Direct Crypto & FaucetPay",
+      supportLabel: "Support officiel à configurer",
       supportHandle: "",
       supportUrl: "",
-      groupLabel: "Groupe Officiel Membres VIP ($)",
+      groupLabel: "Groupe officiel à configurer",
       groupUrl: "",
-      supportHours: "7j/7 · 08h00 – 22h00 UTC",
+      supportHours: "",
     });
   }
 
-  // 4. Compte administrateur unique (aucune donnée de démonstration).
-  //    Personnalisable via les variables d’environnement ADMIN_EMAIL,
-  //    ADMIN_PASSWORD et ADMIN_NAME au premier démarrage.
+  // Remove the known demo referral accounts and their dependent sessions/history.
+  await db.execute(sql`DELETE FROM users WHERE member_code IN
+    ('NV-VIP777', 'NV-LUCAS9', 'NV-SARAH4', 'NV-KEVIN2', 'NV-NADIA3')`);
+
+  // Clear only the known preview support links; preserve any real contacts that
+  // the administrator has already configured.
+  await db.execute(sql`UPDATE support_settings
+    SET support_label = 'Support officiel à configurer',
+        support_handle = '',
+        support_url = '',
+        group_label = 'Groupe officiel à configurer',
+        group_url = '',
+        support_hours = ''
+    WHERE support_url = 'https://t.me/NovaPaySupport'
+       OR group_url = 'https://t.me/NovaPayVIP'`);
+
+  // Create the initial administrator only. Demo member accounts and sample
+  // deposits / withdrawals are never seeded in a launch-ready database.
   const [{ value: usersCount }] = await db.select({ value: count() }).from(users);
   if (usersCount === 0) {
-    const adminEmail = (process.env.ADMIN_EMAIL || "admin@novapay.io")
-      .trim()
-      .toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD || "Admin1234!";
-    const adminName = process.env.ADMIN_NAME || "Administrateur Principal";
-
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || "";
+    if (!adminEmail || !adminEmail.includes("@")) {
+      throw new Error("Set a valid ADMIN_EMAIL before initializing the database");
+    }
+    if (adminPassword.length < 12) {
+      throw new Error("ADMIN_PASSWORD must be at least 12 characters long");
+    }
     await db.insert(users).values({
       email: adminEmail,
       passwordHash: hashPassword(adminPassword),
-      fullName: adminName,
+      fullName: "Administrateur Principal",
       memberCode: "NV-ADMIN1",
       role: "admin",
       balanceCents: 0,
+      activePlanCode: null,
+      activePlanPriceCents: 0,
+      planActivatedAt: null,
+      faucetpayEmail: "",
+      cryptoWallet: "",
+      telegramHandle: "",
       preferredLang: "fr",
     });
   }
+
+  // One-time safeguard for earlier preview installs that had seeded example
+  // payment addresses. Do not disable channels after an administrator replaces
+  // an example address with a real wallet/FaucetPay account.
+  const oldPaymentAddresses = [
+    { code: "faucetpay", address: "pay@novapay.io" },
+    { code: "usdt_trc20", address: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE" },
+    { code: "usdt_bep20", address: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e" },
+    { code: "trx_trc20", address: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE" },
+    { code: "ltc_crypto", address: "ltc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" },
+  ];
+  await Promise.all(
+    oldPaymentAddresses.map(({ code, address }) =>
+      db
+        .update(paymentChannels)
+        .set({
+          walletOrEmail: "",
+          accountLabel: "À configurer par l’administrateur",
+          depositEnabled: false,
+          withdrawEnabled: false,
+        })
+        .where(
+          and(
+            eq(paymentChannels.code, code),
+            eq(paymentChannels.walletOrEmail, address)
+          )
+        )
+    )
+  );
+
 }
 
 function startBootstrap(): Promise<void> {
@@ -324,8 +460,8 @@ export async function ensureInitialized(): Promise<void> {
 
   await globalForInit.__htBootstrapPromise;
 
-  // Filet de sécurité : si la base a été vidée pendant que le serveur
-  // tournait, on la ré-initialise (compte admin compris).
+  // Cheap safety net: if the database was reset while the server kept running
+  // (tables dropped / emptied), seed it again instead of failing silently.
   const now = Date.now();
   if (now - (globalForInit.__htBootstrapCheckedAt ?? 0) > 10000) {
     globalForInit.__htBootstrapCheckedAt = now;

@@ -91,8 +91,8 @@ function HistoryContent() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-          <Clock className="w-6 h-6 text-[#A78BFA]" />
+        <h1 className="text-2xl font-extrabold text-[#1E1B4B] flex items-center gap-2">
+          <Clock className="w-6 h-6 text-[#7C3AED]" />
           <span>{t("historyTitle")}</span>
         </h1>
       </div>
@@ -106,8 +106,8 @@ function HistoryContent() {
             onClick={() => setFilter(f.key)}
             className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer ${
               filter === f.key
-                ? "bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-white border-transparent shadow-sm"
-                : "bg-[#0F1629]/90 text-slate-200 border-white/10 hover:bg-white/15"
+                ? "bg-[#1E1B4B] text-white border-[#1E1B4B] shadow-sm"
+                : "bg-white text-slate-700 border-[#DDD6FE] hover:bg-[#EDE9FE]"
             }`}
           >
             {t(f.labelKey)}
@@ -115,18 +115,18 @@ function HistoryContent() {
         ))}
       </div>
 
-      <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
+      <div className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
         {loading ? (
           <div className="space-y-2.5">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-16 rounded-xl bg-white/10 animate-pulse"
+                className="h-16 rounded-xl bg-slate-100 animate-pulse"
               />
             ))}
           </div>
         ) : isEmpty ? (
-          <p className="text-sm text-slate-400 text-center py-8">
+          <p className="text-sm text-slate-500 text-center py-8">
             {t("noHistory")}
           </p>
         ) : (
@@ -134,16 +134,16 @@ function HistoryContent() {
             {visibleTxs.map((item) => (
               <div
                 key={`tx-${item.id}`}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.03]"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#EDE9FE] bg-[#FDFCFF]"
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-white truncate">
+                  <div className="font-bold text-sm text-[#1E1B4B] truncate">
                     {item.type === "deposit"
                       ? t("navDeposit")
                       : t("navWithdraw")}{" "}
                     · {item.channel_name}
                   </div>
-                  <div className="text-xs text-slate-400 font-mono mt-0.5 truncate">
+                  <div className="text-xs text-slate-500 font-mono mt-0.5 truncate">
                     {new Date(item.created_at).toLocaleString("fr-FR")} ·{" "}
                     {item.type === "deposit"
                       ? `TXID: ${item.reference || "—"}`
@@ -153,16 +153,16 @@ function HistoryContent() {
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-extrabold text-sm tabular-nums text-white">
+                  <div className="font-extrabold text-sm tabular-nums text-[#1E1B4B]">
                     {formatUsd(item.amount)}
                   </div>
                   <span
                     className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       item.status === "approved"
-                        ? "bg-emerald-400/20 text-emerald-200"
+                        ? "bg-emerald-100 text-emerald-800"
                         : item.status === "rejected"
-                        ? "bg-rose-400/20 text-rose-200"
-                        : "bg-amber-400/20 text-amber-200"
+                        ? "bg-rose-100 text-rose-800"
+                        : "bg-amber-100 text-amber-800"
                     }`}
                   >
                     {item.status === "approved"
@@ -178,21 +178,21 @@ function HistoryContent() {
             {visibleLedger.map((entry) => (
               <div
                 key={`lg-${entry.id}`}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/[0.06] bg-[#0F1629]/90"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#EDE9FE] bg-white"
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-white truncate">
+                  <div className="font-bold text-sm text-[#1E1B4B] truncate">
                     {entry.description}
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {new Date(entry.created_at).toLocaleString("fr-FR")}
                   </div>
                 </div>
                 <div
                   className={`font-extrabold text-sm tabular-nums shrink-0 ${
                     entry.direction === "credit"
-                      ? "text-emerald-300"
-                      : "text-rose-300"
+                      ? "text-emerald-700"
+                      : "text-rose-700"
                   }`}
                 >
                   {entry.direction === "credit" ? "+" : "-"}

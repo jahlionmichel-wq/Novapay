@@ -9,6 +9,7 @@ import {
 } from "@/db";
 import { ensureInitialized } from "@/lib/bootstrap";
 import { getCurrentUser } from "@/lib/auth";
+import { sendPaymentRequestNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -221,6 +222,22 @@ export async function POST(req: NextRequest) {
         })
         .returning();
 
+      await sendPaymentRequestNotification({
+        id: created.id,
+        type: "deposit",
+        memberName: current.fullName,
+        memberEmail: current.email,
+        memberCode: current.memberCode,
+        channelName: channel.name,
+        network: channel.network,
+        amount: amountCents / 100,
+        fee: 0,
+        netAmount: amountCents / 100,
+        senderAddress,
+        reference: txHashOrRef,
+        adminUrl: new URL("/admin", req.nextUrl.origin).toString(),
+      });
+
       return NextResponse.json({ ok: true, transaction: serializeTx(created) });
     }
 
@@ -326,6 +343,21 @@ export async function POST(req: NextRequest) {
       });
 
       return inserted;
+    });
+
+    await sendPaymentRequestNotification({
+      id: createdWithdraw.id,
+      type: "withdraw",
+      memberName: current.fullName,
+      memberEmail: current.email,
+      memberCode: current.memberCode,
+      channelName: channel.name,
+      network: channel.network,
+      amount: amountCents / 100,
+      fee: feeCents / 100,
+      netAmount: netAmountCents / 100,
+      receiverAddress,
+      adminUrl: new URL("/admin", req.nextUrl.origin).toString(),
     });
 
     return NextResponse.json({

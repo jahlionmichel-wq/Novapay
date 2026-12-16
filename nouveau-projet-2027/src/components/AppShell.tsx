@@ -16,9 +16,7 @@ import {
   LogOut,
   Ban,
   Wallet,
-  Menu,
-  X,
-  Sparkles,
+  ChevronRight,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -40,17 +38,12 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [utcClock, setUtcClock] = useState<string>("");
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     setUtcClock(getUtcTimeStr());
     const timer = setInterval(() => setUtcClock(getUtcTimeStr()), 30000);
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -63,12 +56,9 @@ export function AppShell({
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-        <div className="relative">
-          <div className="absolute inset-0 rounded-3xl bg-[#7C3AED]/40 blur-2xl" />
-          <BrandLogo size={60} />
-        </div>
-        <p className="text-sm font-semibold text-slate-400 animate-pulse">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3F6FC] gap-3">
+        <BrandLogo size={52} />
+        <p className="text-sm font-semibold text-slate-600 animate-pulse">
           {t("loading")}
         </p>
       </div>
@@ -77,15 +67,15 @@ export function AppShell({
 
   if (user.is_banned && user.role !== "admin") {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl bg-[#0F1629]/90 border border-white/10 p-6 sm:p-7 shadow-2xl text-center backdrop-blur-xl">
-          <div className="w-14 h-14 rounded-2xl bg-rose-400/15 text-rose-300 flex items-center justify-center mx-auto border border-rose-400/30">
+      <div className="min-h-screen bg-[#11172A] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-[28px] p-6 sm:p-7 shadow-2xl border border-white/20 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
             <Ban className="w-7 h-7" />
           </div>
-          <h1 className="text-xl font-extrabold text-white mt-4">
+          <h1 className="text-xl font-extrabold text-[#11172A] mt-4">
             {lang === "en" ? "Account Suspended" : "Compte suspendu"}
           </h1>
-          <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+          <p className="text-sm text-slate-600 mt-2 leading-relaxed">
             {user.ban_reason ||
               (lang === "en"
                 ? "Your NOVA PAY account has been suspended by the administrator."
@@ -98,7 +88,7 @@ export function AppShell({
               await signOut();
               router.replace("/login");
             }}
-            className="mt-5 w-full py-2.5 rounded-xl bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 text-rose-200 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+            className="mt-5 w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>{t("signOut")}</span>
@@ -108,9 +98,7 @@ export function AppShell({
     );
   }
 
-  if (adminOnly && user.role !== "admin") {
-    return null;
-  }
+  if (adminOnly && user.role !== "admin") return null;
 
   const isAdmin = user.role === "admin";
   const baseNav = [
@@ -123,220 +111,218 @@ export function AppShell({
     { href: "/history", label: t("navHistory"), icon: Clock },
     { href: "/profile", label: t("navProfile"), icon: UserCircle2 },
   ];
-  const adminItem = { href: "/admin", label: t("navAdmin"), icon: ShieldCheck };
-  const navItems = isAdmin ? [adminItem, ...baseNav] : baseNav;
+  const navItems = isAdmin
+    ? [{ href: "/admin", label: t("navAdmin"), icon: ShieldCheck }, ...baseNav]
+    : baseNav;
 
   const mobileNavItems = isAdmin
-    ? [adminItem, baseNav[0], baseNav[1], baseNav[3], baseNav[4]]
-    : [baseNav[0], baseNav[1], baseNav[2], baseNav[3], baseNav[4]];
+    ? [
+        { href: "/admin", label: t("navAdmin"), icon: ShieldCheck },
+        { href: "/", label: t("navHome"), icon: Home },
+        { href: "/plans", label: t("navPlans"), icon: Layers },
+        { href: "/tasks", label: t("navTasks"), icon: CheckCircle2 },
+        { href: "/deposit", label: t("navDeposit"), icon: ArrowDownCircle },
+        { href: "/withdraw", label: t("navWithdraw"), icon: ArrowUpCircle },
+        { href: "/profile", label: t("navProfile"), icon: UserCircle2 },
+      ]
+    : [
+        { href: "/", label: t("navHome"), icon: Home },
+        { href: "/plans", label: t("navPlans"), icon: Layers },
+        { href: "/tasks", label: t("navTasks"), icon: CheckCircle2 },
+        { href: "/deposit", label: t("navDeposit"), icon: ArrowDownCircle },
+        { href: "/withdraw", label: t("navWithdraw"), icon: ArrowUpCircle },
+        { href: "/team", label: t("navTeam"), icon: Users },
+        { href: "/profile", label: t("navProfile"), icon: UserCircle2 },
+      ];
 
-  const pageTitle =
+  const activeLabel =
     navItems.find((item) => item.href === pathname)?.label || "NOVA PAY";
+  const initials = user.full_name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
   const handleLogout = async () => {
     await signOut();
     router.replace("/login");
   };
 
-  const initial = (user.full_name || "N").slice(0, 1).toUpperCase();
-
-  const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <>
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = pathname === item.href;
-        const isAdmItem = item.href === "/admin";
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition border ${
-              active
-                ? isAdmItem
-                  ? "bg-[#22D3EE]/15 text-[#A5F3FC] border-[#22D3EE]/30"
-                  : "bg-gradient-to-r from-[#7C3AED]/35 to-[#4F46E5]/15 text-white border-[#A78BFA]/30"
-                : isAdmItem
-                ? "text-[#67E8F9] border-transparent hover:bg-[#22D3EE]/10"
-                : "text-slate-400 border-transparent hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <span
-              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ${
-                active
-                  ? isAdmItem
-                    ? "bg-[#22D3EE] text-[#06121F]"
-                    : "bg-[#7C3AED] text-white"
-                  : "bg-white/5 text-slate-400 group-hover:text-white"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-            </span>
-            <span className="truncate">{item.label}</span>
-            {active && (
-              <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#22D3EE]" />
-            )}
-          </Link>
-        );
-      })}
-    </>
-  );
-
-  const BalanceCard = () => (
-    <div className="rounded-2xl bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#4F46E5] p-4 text-white glow-violet relative overflow-hidden">
-      <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
-      <div className="flex items-center justify-between text-[11px] font-bold text-violet-100/90">
-        <span className="flex items-center gap-1.5">
-          <Wallet className="w-3.5 h-3.5" />
-          {t("availableBalance")}
-        </span>
-        {user.active_plan_code && (
-          <span className="px-1.5 py-0.5 rounded-md bg-[#22D3EE] text-[#06121F] text-[10px] font-extrabold">
-            {user.active_plan_code}
-          </span>
-        )}
-      </div>
-      <div className="text-2xl font-extrabold tabular-nums mt-1.5 tracking-tight">
-        {formatUsd(user.balance)}
-      </div>
-      <div className="grid grid-cols-2 gap-2 mt-3">
-        <Link
-          href="/deposit"
-          className="py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-center text-[11px] font-extrabold transition"
-        >
-          + {t("navDeposit")}
-        </Link>
-        <Link
-          href="/withdraw"
-          className="py-1.5 rounded-lg bg-[#06121F]/40 hover:bg-[#06121F]/60 text-center text-[11px] font-extrabold transition"
-        >
-          {t("navWithdraw")}
-        </Link>
-      </div>
-    </div>
-  );
-
-  const LangSwitch = () => (
-    <div className="flex items-center bg-white/5 rounded-full p-0.5 border border-white/10">
-      {(["fr", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          onClick={() => setLang(code)}
-          className={`px-2 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
-            lang === code
-              ? "bg-[#7C3AED] text-white"
-              : "text-slate-400 hover:text-white"
-          }`}
-        >
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
-
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen bg-[#F3F6FC] text-slate-900">
+      {/* Soft interface lighting; content and features are unchanged. */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-56 right-[8%] w-[520px] h-[520px] rounded-full bg-violet-300/15 blur-3xl" />
+        <div className="absolute bottom-[-260px] left-[28%] w-[560px] h-[560px] rounded-full bg-cyan-200/15 blur-3xl" />
+      </div>
+
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-white/[0.06] bg-[#0B1020]/80 backdrop-blur-xl z-40">
-        <Link
-          href="/"
-          className="h-16 flex items-center gap-3 px-5 border-b border-white/[0.06]"
-        >
-          <BrandLogo size={38} />
-          <div>
-            <div className="font-extrabold tracking-tight text-base leading-none">
-              NOVA <span className="text-gradient">PAY</span>
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[264px] flex-col bg-[#11172A] text-white px-4 py-5 shadow-[18px_0_50px_rgba(15,23,42,0.12)]">
+        <Link href="/" className="flex items-center gap-3 px-2 py-1">
+          <BrandLogo size={42} />
+          <div className="min-w-0">
+            <div className="font-extrabold tracking-tight text-lg leading-none">
+              NOVA <span className="text-[#22D3EE]">PAY</span>
             </div>
-            <div className="text-[10px] text-slate-500 font-semibold mt-1">
-              Crypto & FaucetPay · USD
+            <div className="text-[10px] text-slate-400 font-semibold mt-1">
+              MEMBER FINANCE HUB
             </div>
           </div>
         </Link>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <NavLinks />
-        </nav>
-
-        <div className="p-3 border-t border-white/[0.06] space-y-3">
-          <BalanceCard />
-          <div className="flex items-center gap-2.5 px-1">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#A78BFA] to-[#22D3EE] text-[#06121F] font-extrabold flex items-center justify-center shrink-0">
-              {initial}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-white truncate">
-                {user.full_name}
-              </div>
-              <div className="text-[10px] text-slate-500 font-mono truncate">
-                {user.member_code}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title={t("signOut")}
-              className="p-2 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-400/10 transition cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+        <div className="mt-7 rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.03] p-4 relative overflow-hidden">
+          <div className="absolute right-[-15px] top-[-16px] w-20 h-20 rounded-full border border-cyan-300/20" />
+          <div className="relative flex items-center justify-between gap-2">
+            <span className="text-[10px] uppercase tracking-[0.16em] font-extrabold text-slate-400">
+              {t("availableBalance")}
+            </span>
+            <Wallet className="w-4 h-4 text-[#22D3EE]" />
+          </div>
+          <div className="relative mt-2 text-2xl font-extrabold tracking-tight tabular-nums">
+            {formatUsd(user.balance)}
+          </div>
+          <div className="relative flex items-center gap-1.5 mt-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-[10px] text-slate-300 font-semibold">
+              {user.active_plan_code
+                ? `VIP ${user.active_plan_code} · ${t("activePlan")}`
+                : "Crypto & FaucetPay · USD"}
+            </span>
           </div>
         </div>
+
+        <div className="mt-7 mb-2 px-3 text-[10px] uppercase tracking-[0.18em] font-extrabold text-slate-500">
+          {isAdmin ? "WORKSPACE ADMIN" : "ESPACE MEMBRE"}
+        </div>
+        <nav className="flex-1 overflow-y-auto no-scrollbar space-y-1 pr-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            const isAdminItem = item.href === "/admin";
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`group relative flex items-center gap-3 px-3 py-3 rounded-xl text-[13px] font-bold transition-all ${
+                  active
+                    ? "bg-gradient-to-r from-violet-600 to-violet-500 text-white shadow-lg shadow-violet-950/30"
+                    : isAdminItem
+                    ? "text-cyan-200 border border-cyan-300/15 bg-cyan-300/[0.06] hover:bg-cyan-300/10"
+                    : "text-slate-400 hover:text-white hover:bg-white/[0.07]"
+                }`}
+              >
+                {active && (
+                  <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-[#22D3EE]" />
+                )}
+                <Icon className={`w-[18px] h-[18px] ${active ? "text-cyan-200" : ""}`} />
+                <span className="flex-1">{item.label}</span>
+                {active && <ChevronRight className="w-3.5 h-3.5 text-white/60" />}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="mt-4 rounded-2xl bg-white/[0.055] border border-white/10 p-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-[#11172A] flex items-center justify-center text-xs font-extrabold shrink-0">
+              {initials || "N"}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-extrabold text-white truncate">
+                {user.full_name}
+              </div>
+              <div className="text-[10px] text-slate-400 truncate">
+                {user.email}
+              </div>
+            </div>
+          </div>
+          <Link
+            href="/profile"
+            className="mt-3 flex items-center justify-between text-[10px] text-slate-400 hover:text-cyan-200 transition"
+          >
+            <span className="font-mono">{user.member_code}</span>
+            <span className="inline-flex items-center gap-1 font-bold">
+              {t("navProfile")} <ChevronRight className="w-3 h-3" />
+            </span>
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-3 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-rose-200 hover:bg-rose-500/10 transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          {t("signOut")}
+        </button>
       </aside>
 
-      {/* Main column */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0">
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#070B1A]/70 backdrop-blur-xl">
-          <div className="h-16 flex items-center justify-between gap-3 px-4 sm:px-6">
-            {/* Mobile brand / Desktop title */}
+      {/* Main application column */}
+      <div className="relative z-10 min-h-screen lg:pl-[264px] flex flex-col">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-[#E4E9F3]">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-9 h-[72px] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 cursor-pointer"
-                aria-label="Menu"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-              <Link href="/" className="lg:hidden flex items-center gap-2">
-                <BrandLogo size={32} />
+              <Link href="/" className="lg:hidden flex items-center gap-2 shrink-0">
+                <BrandLogo size={34} />
                 <span className="font-extrabold tracking-tight text-sm">
-                  NOVA <span className="text-gradient">PAY</span>
+                  NOVA <span className="text-[#7047EB]">PAY</span>
                 </span>
               </Link>
               <div className="hidden lg:block min-w-0">
-                <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-slate-500">
-                  {isAdmin ? "Administration" : "Espace membre"}
+                <div className="text-[10px] text-slate-400 font-extrabold uppercase tracking-[0.15em]">
+                  NOVA PAY <span className="mx-1.5 text-slate-300">/</span>
+                  {isAdmin ? "ADMIN SPACE" : "MEMBER SPACE"}
                 </div>
-                <h2 className="text-base font-extrabold text-white truncate">
-                  {pageTitle}
-                </h2>
+                <div className="text-sm font-extrabold text-[#11172A] mt-0.5 truncate">
+                  {activeLabel}
+                </div>
+              </div>
+              <div className="lg:hidden px-2.5 py-1 rounded-full bg-[#F1EDFF] text-[#7047EB] text-[10px] font-extrabold truncate max-w-[90px]">
+                {user.active_plan_code || "MEMBER"}
               </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {utcClock || "UTC"}
-              </span>
-
+              <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-500 font-bold px-3 py-2 rounded-xl bg-[#F6F8FC] border border-[#E8EDF5]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>{utcClock || "UTC"}</span>
+              </div>
               <Link
                 href="/deposit"
-                className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#7C3AED]/20 border border-[#A78BFA]/30 text-white hover:bg-[#7C3AED]/30 transition"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#11172A] text-white hover:bg-[#242c43] transition shadow-sm"
               >
                 <Wallet className="w-3.5 h-3.5 text-[#22D3EE]" />
                 <span className="text-xs font-extrabold tabular-nums">
                   {formatUsd(user.balance)}
                 </span>
               </Link>
-
-              <LangSwitch />
-
+              <div className="flex items-center bg-[#F1F3F8] rounded-xl p-0.5 border border-[#E5E9F1]">
+                <button
+                  type="button"
+                  onClick={() => setLang("fr")}
+                  className={`px-2 py-1.5 rounded-lg text-[10px] font-extrabold transition cursor-pointer ${
+                    lang === "fr" ? "bg-white text-[#7047EB] shadow-sm" : "text-slate-500"
+                  }`}
+                >
+                  FR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang("en")}
+                  className={`px-2 py-1.5 rounded-lg text-[10px] font-extrabold transition cursor-pointer ${
+                    lang === "en" ? "bg-white text-[#7047EB] shadow-sm" : "text-slate-500"
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={handleLogout}
                 title={t("signOut")}
-                className="hidden sm:inline-flex p-2 rounded-xl bg-white/5 hover:bg-rose-400/15 text-slate-300 hover:text-rose-200 border border-white/10 transition cursor-pointer"
+                className="lg:hidden p-2 rounded-xl bg-[#F1F3F8] border border-[#E5E9F1] text-slate-600 hover:text-rose-600 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -344,107 +330,47 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-28 lg:pb-10">
+        <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 xl:px-9 py-6 sm:py-8 pb-28 lg:pb-10">
           {children}
         </main>
-      </div>
 
-      {/* Mobile drawer */}
-      {menuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="absolute inset-0 bg-[#03060F]/70 backdrop-blur-sm"
-            onClick={() => setMenuOpen(false)}
-          />
-          <div className="relative w-[84%] max-w-xs h-full bg-[#0B1020] border-r border-white/10 flex flex-col shadow-2xl">
-            <div className="h-16 flex items-center justify-between px-4 border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <BrandLogo size={32} />
-                <span className="font-extrabold tracking-tight text-sm">
-                  NOVA <span className="text-gradient">PAY</span>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200 cursor-pointer"
-                aria-label="Fermer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-3">
-              <BalanceCard />
-            </div>
-            <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-1">
-              <NavLinks onNavigate={() => setMenuOpen(false)} />
-            </nav>
-            <div className="p-3 border-t border-white/[0.06]">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full py-2.5 rounded-xl bg-rose-400/10 hover:bg-rose-400/20 border border-rose-400/30 text-rose-200 text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>{t("signOut")}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mobile floating navigation */}
-      <nav className="lg:hidden fixed bottom-4 inset-x-4 z-40 rounded-2xl bg-[#0F1629]/95 backdrop-blur-xl border border-white/10 shadow-2xl">
-        <div className="grid grid-cols-5 px-1 py-1.5">
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            const isAdmItem = item.href === "/admin";
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
-                  active
-                    ? isAdmItem
-                      ? "text-[#22D3EE]"
-                      : "text-white"
-                    : "text-slate-500"
-                }`}
-              >
-                <span
-                  className={`w-9 h-7 rounded-lg flex items-center justify-center ${
-                    active
-                      ? isAdmItem
-                        ? "bg-[#22D3EE]/15"
-                        : "bg-[#7C3AED]"
-                      : ""
+        {/* Compact floating navigation on phones */}
+        <nav className="lg:hidden fixed bottom-3 inset-x-3 z-30 bg-[#11172A]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_16px_45px_rgba(17,23,42,0.28)]">
+          <div className="flex items-center justify-around px-1.5 py-2">
+            {mobileNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-col items-center justify-center gap-1 px-1.5 py-1 rounded-xl min-w-[42px] transition ${
+                    active ? "text-[#22D3EE]" : "text-slate-400"
                   }`}
                 >
                   <Icon className="w-[18px] h-[18px]" />
-                </span>
-                <span className="text-[10px] font-bold mt-0.5 truncate max-w-[60px]">
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+                  <span className="text-[9px] font-bold truncate max-w-[52px]">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
-      {/* Global toast */}
       {toast && (
-        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw]">
+        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[92vw]">
           <div
-            className={`px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold flex items-center gap-2 backdrop-blur-xl ${
+            className={`px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2 ${
               toast.kind === "error"
-                ? "bg-rose-600/90 text-white border-rose-400/40"
+                ? "bg-rose-700 text-white border-rose-600"
                 : toast.kind === "info"
-                ? "bg-[#0F1629]/95 text-white border-white/10"
-                : "bg-emerald-600/90 text-white border-emerald-400/40"
+                ? "bg-[#11172A] text-white border-slate-700"
+                : "bg-emerald-700 text-white border-emerald-600"
             }`}
           >
-            {toast.kind === "success" && <Sparkles className="w-4 h-4 text-[#A5F3FC]" />}
             <span>{toast.message}</span>
           </div>
         </div>

@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import { DICTIONARY, Lang, TranslationKey } from "@/lib/i18n";
@@ -17,22 +16,17 @@ export type ToastMessage = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Session token transport                                             */
-/* The token is kept in memory (+ localStorage when available) and     */
-/* sent with every /api call as a header AND a `_t` query parameter,   */
-/* so the session works even if cookies, storage or custom headers     */
-/* are blocked / stripped by the hosting environment.                  */
+/* Session token fallback (works even when cookies are blocked, e.g.   */
+/* inside the embedded preview iframe).                                */
 /* ------------------------------------------------------------------ */
 const TOKEN_KEY = "ht_auth_token";
-const TOKEN_HEADER = "x-ht-token";
 let memoryToken: string | null = null;
 
 export function getStoredToken(): string | null {
-  if (memoryToken) return memoryToken;
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY) || memoryToken;
   } catch {
-    return null;
+    return memoryToken;
   }
 }
 
@@ -44,6 +38,8 @@ export function setStoredToken(token: string | null) {
   } catch {}
 }
 
+// Patch window.fetch once (module level => runs before any child effect)
+// so every same-origin /api call carries the Authorization header.
 if (typeof window !== "undefined") {
   const w = window as typeof window & { __htFetchPatched?: boolean };
   if (!w.__htFetchPatched) {
@@ -51,33 +47,27 @@ if (typeof window !== "undefined") {
     const originalFetch = window.fetch.bind(window);
     window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
       try {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+            ? input.href
+            : input.url;
+        const isApi =
+          url.startsWith("/api/") ||
+          url.startsWith(`${window.location.origin}/api/`);
         const token = getStoredToken();
-        if (token) {
-          const urlStr =
-            typeof input === "string"
-              ? input
-              : input instanceof URL
-              ? input.href
-              : input.url;
-          // window.location.href works even for opaque (sandboxed) origins.
-          const base = new URL(window.location.href);
-          const u = new URL(urlStr, base);
-          const isApi = u.host === base.host && u.pathname.startsWith("/api/");
-          if (isApi) {
-            const headers = new Headers(
-              init?.headers ||
-                (typeof input !== "string" && !(input instanceof URL)
-                  ? input.headers
-                  : undefined)
-            );
-            if (!headers.has(TOKEN_HEADER)) headers.set(TOKEN_HEADER, token);
-            if (!u.searchParams.has("_t")) u.searchParams.set("_t", token);
-            const newUrl = u.pathname + u.search;
-            if (typeof input === "string" || input instanceof URL) {
-              return originalFetch(newUrl, { ...init, headers });
-            }
-            return originalFetch(new Request(newUrl, input), { ...init, headers });
+        if (isApi && token) {
+          const headers = new Headers(
+            init?.headers ||
+              (typeof input !== "string" && !(input instanceof URL)
+                ? input.headers
+                : undefined)
+          );
+          if (!headers.has("Authorization")) {
+            headers.set("Authorization", `Bearer ${token}`);
           }
+          return originalFetch(input, { ...init, headers });
         }
       } catch {}
       return originalFetch(input, init);
@@ -111,24 +101,11 @@ const AuthContext = createContext<AuthContextValue>({
   showToast: () => {},
 });
 
-export function AuthProvider({
-  children,
-  initialUser = null,
-}: {
-  children: React.ReactNode;
-  initialUser?: SerializedUser | null;
-}) {
-  const [user, setUser] = useState<SerializedUser | null>(initialUser);
-  const [loading, setLoading] = useState(!initialUser);
-  const [lang, setLangState] = useState<Lang>(
-    initialUser?.preferred_lang === "en" ? "en" : "fr"
-  );
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<SerializedUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [lang, setLangState] = useState<Lang>("fr");
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const userRef = useRef<SerializedUser | null>(initialUser);
-
-  useEffect(() => {
-    userRef.current = user;
-  }, [user]);
 
   const showToast = useCallback(
     (message: string, kind: "success" | "error" | "info" = "success") => {
@@ -149,7 +126,7 @@ export function AuthProvider({
       try {
         localStorage.setItem("ht_lang", next);
       } catch {}
-      if (userRef.current) {
+      if (user) {
         fetch("/api/profile", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -157,7 +134,7 @@ export function AuthProvider({
         }).catch(() => {});
       }
     },
-    []
+    [user]
   );
 
   const t = useCallback(
@@ -165,62 +142,39 @@ export function AuthProvider({
     [lang]
   );
 
-  /**
-   * Re-validate the session. Only a definitive server answer (200 / 401)
-   * changes the logged-in state: network errors or gateway responses keep
-   * the current user instead of kicking them back to the login page.
-   */
-  const refreshUser = useCallback(async (): Promise<SerializedUser | null> => {
+  const refreshUser = useCallback(async () => {
     try {
       const res = await fetch("/api/auth", { cache: "no-store" });
-      if (res.status === 401) {
+      if (!res.ok) {
         setUser(null);
         return null;
       }
-      if (!res.ok) return userRef.current;
-
-      const data = await res.json().catch(() => null);
-      if (!data || typeof data !== "object" || !("user" in data)) {
-        return userRef.current;
-      }
-      const next: SerializedUser | null = data.user || null;
-      setUser(next);
-      if (next?.preferred_lang) {
+      const data = await res.json();
+      const nextUser: SerializedUser | null = data.user || null;
+      setUser(nextUser);
+      if (nextUser?.preferred_lang) {
         try {
-          if (!localStorage.getItem("ht_lang")) setLangState(next.preferred_lang);
+          if (!localStorage.getItem("ht_lang")) {
+            setLangState(nextUser.preferred_lang);
+          }
         } catch {}
       }
-      return next;
+      return nextUser;
     } catch {
-      return userRef.current;
+      return null;
     }
   }, []);
 
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem("ht_lang");
-      if (savedLang === "en" || savedLang === "fr") setLangState(savedLang);
-    } catch {}
-
-    try {
-      const url = new URL(window.location.href);
-      const t = url.searchParams.get("_t");
-      if (t) {
-        setStoredToken(t);
-        url.searchParams.delete("_t");
-        try {
-          window.history.replaceState(
-            window.history.state,
-            "",
-            url.pathname + url.search + url.hash
-          );
-        } catch {}
+      if (savedLang === "en" || savedLang === "fr") {
+        setLangState(savedLang);
       }
-      const ref = url.searchParams.get("ref")?.trim();
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref")?.trim();
       if (ref) {
-        try {
-          localStorage.setItem("ht_pending_ref", ref.toUpperCase());
-        } catch {}
+        localStorage.setItem("ht_pending_ref", ref.toUpperCase());
       }
     } catch {}
 

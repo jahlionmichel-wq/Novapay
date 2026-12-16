@@ -455,7 +455,7 @@ function AdminContent() {
   return (
     <div className="space-y-6">
       {/* Admin Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+      <div className="rounded-3xl bg-[#1E1B4B] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#22D3EE]">
             <ShieldCheck className="w-4 h-4" />
@@ -479,26 +479,26 @@ function AdminContent() {
 
       {/* 4 Admin KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs font-semibold text-slate-400">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs font-semibold text-slate-500">
             {t("adminMembers")}
           </div>
-          <div className="text-2xl font-extrabold text-white mt-1 tabular-nums">
+          <div className="text-2xl font-extrabold text-[#1E1B4B] mt-1 tabular-nums">
             {members.length}
           </div>
-          <div className="text-[11px] text-emerald-300 font-semibold mt-0.5">
+          <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">
             {members.filter((m) => m.active_plan_code).length} avec Plan VIP actif
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs font-semibold text-slate-400">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs font-semibold text-slate-500">
             {t("adminPendingDep")}
           </div>
-          <div className="text-2xl font-extrabold text-amber-300 mt-1 tabular-nums">
+          <div className="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">
             {pendingDeposits.length}
           </div>
-          <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+          <div className="text-[11px] text-slate-500 font-mono mt-0.5">
             Total :{" "}
             {formatUsd(
               pendingDeposits.reduce((s, item) => s + item.amount, 0)
@@ -506,14 +506,14 @@ function AdminContent() {
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs font-semibold text-slate-400">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs font-semibold text-slate-500">
             {t("adminPendingWith")}
           </div>
-          <div className="text-2xl font-extrabold text-[#A78BFA] mt-1 tabular-nums">
+          <div className="text-2xl font-extrabold text-[#7C3AED] mt-1 tabular-nums">
             {pendingWithdraws.length}
           </div>
-          <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+          <div className="text-[11px] text-slate-500 font-mono mt-0.5">
             Net à payer :{" "}
             {formatUsd(
               pendingWithdraws.reduce((s, item) => s + item.net_amount, 0)
@@ -521,14 +521,14 @@ function AdminContent() {
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs font-semibold text-slate-400">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs font-semibold text-slate-500">
             {t("adminTotalTx")}
           </div>
-          <div className="text-2xl font-extrabold text-emerald-300 mt-1 tabular-nums">
+          <div className="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">
             {formatUsd(approvedDepositsVolume)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-500 mt-0.5">
             {txs.length} demandes enregistrées
           </div>
         </div>
@@ -537,18 +537,18 @@ function AdminContent() {
       {/* Pending Deposits & Pending Withdrawals */}
       <div className="grid lg:grid-cols-2 gap-5">
         {/* Pending Deposits */}
-        <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5 space-y-3">
+        <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold text-base text-white">
+            <h2 className="font-extrabold text-base text-[#1E1B4B]">
               {t("adminPendingDep")} ({pendingDeposits.length})
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-100 text-[11px] font-extrabold">
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
               Crypto & FaucetPay
             </span>
           </div>
 
           {pendingDeposits.length === 0 ? (
-            <p className="text-xs text-slate-400 py-6 text-center">
+            <p className="text-xs text-slate-500 py-6 text-center">
               Aucun dépôt en attente de validation.
             </p>
           ) : (
@@ -556,51 +556,51 @@ function AdminContent() {
               {pendingDeposits.map((dep) => (
                 <div
                   key={dep.id}
-                  className="p-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] space-y-2.5"
+                  className="p-4 rounded-2xl border border-[#EDE9FE] bg-[#FDFCFF] space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-extrabold text-sm text-white">
+                      <div className="font-extrabold text-sm text-[#1E1B4B]">
                         {dep.member_name}{" "}
-                        <span className="text-xs font-mono text-slate-400">
+                        <span className="text-xs font-mono text-slate-500">
                           ({dep.member_code})
                         </span>
                       </div>
-                      <div className="text-xs font-bold text-[#A78BFA]">
+                      <div className="text-xs font-bold text-[#7C3AED]">
                         {dep.channel_name}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-extrabold text-emerald-300 tabular-nums">
+                      <div className="text-lg font-extrabold text-emerald-700 tabular-nums">
                         +{formatUsd(dep.amount)}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#0F1629]/90 border border-white/[0.06] text-xs space-y-1 font-mono">
+                  <div className="p-2.5 rounded-xl bg-white border border-[#EDE9FE] text-xs space-y-1 font-mono">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-slate-400 truncate">
+                      <span className="text-slate-500 truncate">
                         Exp: {dep.sender_address || "—"}
                       </span>
                       {dep.sender_address && (
                         <button
                           type="button"
                           onClick={() => copyText(dep.sender_address!)}
-                          className="text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                          className="text-slate-500 hover:text-[#1E1B4B] shrink-0 cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-white font-bold truncate">
+                      <span className="text-[#1E1B4B] font-bold truncate">
                         TXID/Réf: {dep.reference || "—"}
                       </span>
                       {dep.reference && (
                         <button
                           type="button"
                           onClick={() => copyText(dep.reference!)}
-                          className="text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                          className="text-slate-500 hover:text-[#1E1B4B] shrink-0 cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" />
                         </button>
@@ -615,7 +615,7 @@ function AdminContent() {
                     <button
                       type="button"
                       onClick={() => setPreviewProofUrl(dep.proof_url)}
-                      className="w-full py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/25 border border-amber-400/30 text-amber-100 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       <span>Voir la capture d’écran preuve</span>
@@ -636,7 +636,7 @@ function AdminContent() {
                       type="button"
                       disabled={processingTxId === dep.id}
                       onClick={() => handleDecision(dep.id, "rejected")}
-                      className="flex-1 py-2 rounded-lg bg-rose-400/10 hover:bg-rose-400/20 text-rose-300 border border-rose-400/30 text-xs font-bold flex items-center justify-center gap-1 transition disabled:opacity-50 cursor-pointer"
+                      className="flex-1 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1 transition disabled:opacity-50 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>{t("reject")}</span>
@@ -649,18 +649,18 @@ function AdminContent() {
         </section>
 
         {/* Pending Withdrawals */}
-        <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5 space-y-3">
+        <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-extrabold text-base text-white">
+            <h2 className="font-extrabold text-base text-[#1E1B4B]">
               {t("adminPendingWith")} ({pendingWithdraws.length})
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 text-[11px] font-extrabold">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">
               Paiement $ / FaucetPay
             </span>
           </div>
 
           {pendingWithdraws.length === 0 ? (
-            <p className="text-xs text-slate-400 py-6 text-center">
+            <p className="text-xs text-slate-500 py-6 text-center">
               Aucun retrait en attente de paiement.
             </p>
           ) : (
@@ -668,40 +668,40 @@ function AdminContent() {
               {pendingWithdraws.map((wd) => (
                 <div
                   key={wd.id}
-                  className="p-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] space-y-2.5"
+                  className="p-4 rounded-2xl border border-[#EDE9FE] bg-[#FDFCFF] space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-extrabold text-sm text-white">
+                      <div className="font-extrabold text-sm text-[#1E1B4B]">
                         {wd.member_name}{" "}
-                        <span className="text-xs font-mono text-slate-400">
+                        <span className="text-xs font-mono text-slate-500">
                           ({wd.member_code})
                         </span>
                       </div>
-                      <div className="text-xs font-bold text-[#A78BFA]">
+                      <div className="text-xs font-bold text-[#7C3AED]">
                         {wd.channel_name}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs text-slate-400 tabular-nums">
+                      <div className="text-xs text-slate-500 tabular-nums">
                         Brut {formatUsd(wd.amount)} · Frais {formatUsd(wd.fee)}
                       </div>
-                      <div className="text-lg font-extrabold text-white tabular-nums">
+                      <div className="text-lg font-extrabold text-[#1E1B4B] tabular-nums">
                         Net : {formatUsd(wd.net_amount)}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#0F1629]/90 border border-white/[0.06] text-xs space-y-1">
+                  <div className="p-2.5 rounded-xl bg-white border border-[#EDE9FE] text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-white break-all">
+                      <span className="font-mono font-bold text-[#1E1B4B] break-all">
                         Dest : {wd.receiver_address || "—"}
                       </span>
                       {wd.receiver_address && (
                         <button
                           type="button"
                           onClick={() => copyText(wd.receiver_address!)}
-                          className="px-2 py-1 rounded bg-white/5 border border-white/10 text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                          className="px-2 py-1 rounded bg-[#F5F3FF] border border-[#DDD6FE] text-[10px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           Copier
@@ -727,7 +727,7 @@ function AdminContent() {
                       type="button"
                       disabled={processingTxId === wd.id}
                       onClick={() => handleDecision(wd.id, "rejected")}
-                      className="flex-1 py-2 rounded-lg bg-rose-400/10 hover:bg-rose-400/20 text-rose-300 border border-rose-400/30 text-xs font-bold flex items-center justify-center gap-1 transition disabled:opacity-50 cursor-pointer"
+                      className="flex-1 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1 transition disabled:opacity-50 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Refuser & Rembourser</span>
@@ -741,37 +741,36 @@ function AdminContent() {
       </div>
 
       {/* Manage Crypto & FaucetPay Payment Channels */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <h2 className="font-extrabold text-base text-white flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-[#A78BFA]" />
+          <h2 className="font-extrabold text-base text-[#1E1B4B] flex items-center gap-2">
+            <Wallet className="w-5 h-5 text-[#7C3AED]" />
             <span>{t("manageChannels")}</span>
           </h2>
           <button
             type="button"
             onClick={() => setShowAddChannel(!showAddChannel)}
-            className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-extrabold text-white flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#EDE9FE] hover:bg-[#DDD6FE] text-xs font-extrabold text-[#1E1B4B] flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Ajouter un canal Crypto / FaucetPay</span>
           </button>
         </div>
 
-        {channels.some((c) => c.wallet_or_email.includes("À CONFIGURER")) && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-xs text-amber-100 font-semibold leading-relaxed">
-            Avant d’accepter des dépôts : remplacez les adresses « À CONFIGURER » par vos
-            vraies adresses FaucetPay / Crypto, enregistrez, puis cochez « Dépôt actif ».
-            Les dépôts restent désactivés tant que ce n’est pas fait.
-          </div>
-        )}
+        <div className="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5 leading-relaxed">
+          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+          <span>
+            Avant l’ouverture publique, renseignez vos propres wallets Crypto et votre compte FaucetPay. Les canaux sans adresse restent désactivés pour protéger les dépôts des membres.
+          </span>
+        </div>
 
         {showAddChannel && (
           <form
             onSubmit={handleCreateChannel}
-            className="mb-5 p-4 rounded-2xl bg-white/5 border border-white/10 grid sm:grid-cols-2 lg:grid-cols-3 gap-3"
+            className="mb-5 p-4 rounded-2xl bg-[#F5F3FF] border border-[#DDD6FE] grid sm:grid-cols-2 lg:grid-cols-3 gap-3"
           >
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Nom du canal *
               </label>
               <input
@@ -780,11 +779,11 @@ function AdminContent() {
                 value={newChName}
                 onChange={(e) => setNewChName(e.target.value)}
                 placeholder="Ex: Bitcoin (BTC · FaucetPay)"
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Type
               </label>
               <select
@@ -794,14 +793,14 @@ function AdminContent() {
                     e.target.value === "faucetpay" ? "faucetpay" : "crypto"
                   )
                 }
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-bold"
+                className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-bold"
               >
                 <option value="crypto">Crypto On-Chain</option>
                 <option value="faucetpay">FaucetPay Instant</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Réseau *
               </label>
               <input
@@ -810,11 +809,11 @@ function AdminContent() {
                 value={newChNetwork}
                 onChange={(e) => setNewChNetwork(e.target.value)}
                 placeholder="Ex: Polygon / TRC20 / FaucetPay"
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+                className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Adresse Wallet de réception ou E-mail FaucetPay *
               </label>
               <input
@@ -823,7 +822,7 @@ function AdminContent() {
                 value={newChAddress}
                 onChange={(e) => setNewChAddress(e.target.value)}
                 placeholder="0x... ou pay@novapay.io"
-                className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-mono"
               />
             </div>
             <div className="flex items-end">
@@ -842,19 +841,19 @@ function AdminContent() {
           {channels.map((ch) => (
             <div
               key={ch.id}
-              className="p-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] space-y-3"
+              className="p-4 rounded-2xl border border-[#EDE9FE] bg-[#FDFCFF] space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="font-extrabold text-sm text-white truncate">
+                <div className="font-extrabold text-sm text-[#1E1B4B] truncate">
                   {ch.name}
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-100 text-[10px] font-extrabold uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase">
                   {ch.channel_type}
                 </span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
                   Adresse Wallet / E-mail FaucetPay
                 </label>
                 <input
@@ -863,18 +862,13 @@ function AdminContent() {
                   onChange={(e) =>
                     updateChannelField(ch.id, "wallet_or_email", e.target.value)
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-mono font-bold"
+                  className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-mono font-bold"
                 />
-                {ch.wallet_or_email.includes("À CONFIGURER") && (
-                  <div className="mt-1 text-[11px] font-bold text-amber-300">
-                    Adresse non configurée — saisissez la vôtre puis activez le dépôt.
-                  </div>
-                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">
                     Réseau
                   </label>
                   <input
@@ -883,11 +877,11 @@ function AdminContent() {
                     onChange={(e) =>
                       updateChannelField(ch.id, "network", e.target.value)
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DDD6FE] bg-white text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">
                     Min Dépôt ($)
                   </label>
                   <input
@@ -901,13 +895,13 @@ function AdminContent() {
                         Number(e.target.value)
                       )
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-bold tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DDD6FE] bg-white text-xs font-bold tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
                   Libellé / Titulaire affiché
                 </label>
                 <input
@@ -916,7 +910,7 @@ function AdminContent() {
                   onChange={(e) =>
                     updateChannelField(ch.id, "account_label", e.target.value)
                   }
-                  className="w-full px-3 py-1.5 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#DDD6FE] bg-white text-xs"
                 />
               </div>
 
@@ -956,7 +950,7 @@ function AdminContent() {
                 type="button"
                 disabled={savingChannelId === ch.id}
                 onClick={() => handleSaveChannel(ch)}
-                className="w-full py-2 rounded-lg bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                className="w-full py-2 rounded-lg bg-[#1E1B4B] hover:bg-slate-800 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
               >
                 {savingChannelId === ch.id ? t("loading") : t("saveChannel")}
               </button>
@@ -966,9 +960,9 @@ function AdminContent() {
       </section>
 
       {/* Manage VIP Plans ($) */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
-        <h2 className="font-extrabold text-base text-white mb-4 flex items-center gap-2">
-          <Award className="w-5 h-5 text-[#A78BFA]" />
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
+        <h2 className="font-extrabold text-base text-[#1E1B4B] mb-4 flex items-center gap-2">
+          <Award className="w-5 h-5 text-[#7C3AED]" />
           <span>Gestion des Paliers VIP ($)</span>
         </h2>
 
@@ -976,10 +970,10 @@ function AdminContent() {
           {plans.map((pl) => (
             <div
               key={pl.id}
-              className="p-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.03] space-y-2.5"
+              className="p-3.5 rounded-2xl border border-[#EDE9FE] bg-[#FDFCFF] space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-white">
+                <span className="font-extrabold text-sm text-[#1E1B4B]">
                   {pl.code} · {pl.name}
                 </span>
                 <label className="flex items-center gap-1 text-[11px] font-bold cursor-pointer">
@@ -996,7 +990,7 @@ function AdminContent() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-0.5">
+                  <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
                     Prix ($)
                   </label>
                   <input
@@ -1006,11 +1000,11 @@ function AdminContent() {
                     onChange={(e) =>
                       updatePlanField(pl.id, "price", Number(e.target.value))
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-bold tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DDD6FE] bg-white text-xs font-bold tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 mb-0.5">
+                  <label className="block text-[10px] font-bold text-slate-500 mb-0.5">
                     Gain / jour ($)
                   </label>
                   <input
@@ -1024,7 +1018,7 @@ function AdminContent() {
                         Number(e.target.value)
                       )
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-bold text-emerald-300 tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DDD6FE] bg-white text-xs font-bold text-emerald-700 tabular-nums"
                   />
                 </div>
               </div>
@@ -1033,7 +1027,7 @@ function AdminContent() {
                 type="button"
                 disabled={savingPlanId === pl.id}
                 onClick={() => handleSavePlan(pl)}
-                className="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition cursor-pointer"
+                className="w-full py-1.5 rounded-lg bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#1E1B4B] text-xs font-bold transition cursor-pointer"
               >
                 {savingPlanId === pl.id ? "..." : "Enregistrer"}
               </button>
@@ -1043,9 +1037,9 @@ function AdminContent() {
       </section>
 
       {/* Member Directory & Balance Adjustment */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h2 className="font-extrabold text-base text-white">
+          <h2 className="font-extrabold text-base text-[#1E1B4B]">
             {t("memberDirectory")} ({members.length})
           </h2>
 
@@ -1056,7 +1050,7 @@ function AdminContent() {
               value={memberSearch}
               onChange={(e) => setMemberSearch(e.target.value)}
               placeholder="Rechercher nom, email, NV-..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-white/10 bg-white/5 text-xs text-white focus:outline-none focus:bg-[#0B1020]"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] text-xs focus:outline-none focus:bg-white"
             />
           </div>
         </div>
@@ -1064,7 +1058,7 @@ function AdminContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.06] text-slate-400">
+              <tr className="border-b border-[#EDE9FE] text-slate-500">
                 <th className="py-2 pr-3">Membre</th>
                 <th className="py-2 pr-3">Code ID</th>
                 <th className="py-2 pr-3">Plan VIP</th>
@@ -1074,40 +1068,40 @@ function AdminContent() {
                 <th className="py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-[#EDE9FE]">
               {filteredMembers.map((m) => (
-                <tr key={m.id} className={m.is_banned ? "bg-rose-400/10" : ""}>
+                <tr key={m.id} className={m.is_banned ? "bg-rose-50/40" : ""}>
                   <td className="py-2.5 pr-3">
-                    <div className="font-bold text-white">
+                    <div className="font-bold text-[#1E1B4B]">
                       {m.full_name}{" "}
                       {m.role === "admin" && (
-                        <span className="ml-1 px-1.5 py-0.5 rounded bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-[#22D3EE] text-[9px] font-extrabold">
+                        <span className="ml-1 px-1.5 py-0.5 rounded bg-[#1E1B4B] text-[#22D3EE] text-[9px] font-extrabold">
                           ADMIN
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400">{m.email}</div>
+                    <div className="text-[11px] text-slate-500">{m.email}</div>
                   </td>
                   <td className="py-2.5 pr-3 font-mono font-semibold">
                     {m.member_code}
                   </td>
                   <td className="py-2.5 pr-3">
-                    <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-100 font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">
                       {m.active_plan_code || "—"}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-3 font-extrabold tabular-nums text-white">
+                  <td className="py-2.5 pr-3 font-extrabold tabular-nums text-[#1E1B4B]">
                     {formatUsd(m.balance)}
                   </td>
-                  <td className="py-2.5 pr-3 font-mono text-slate-300 max-w-[180px] truncate">
+                  <td className="py-2.5 pr-3 font-mono text-slate-600 max-w-[180px] truncate">
                     {m.faucetpay_email || m.crypto_wallet || "—"}
                   </td>
                   <td className="py-2.5 pr-3">
                     <span
                       className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                         m.is_banned
-                          ? "bg-rose-400/20 text-rose-200"
-                          : "bg-emerald-400/20 text-emerald-200"
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
                       {m.is_banned ? "Banni" : "Actif"}
@@ -1121,7 +1115,7 @@ function AdminContent() {
                         setAdjustDirection("credit");
                         setAdjustAmount("10");
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/10 hover:bg-amber-400/25 text-amber-100 border border-amber-400/30 text-[11px] font-bold transition cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold transition cursor-pointer"
                     >
                       <DollarSign className="w-3 h-3" />
                       <span>Solde $</span>
@@ -1135,7 +1129,7 @@ function AdminContent() {
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition disabled:opacity-50 cursor-pointer ${
                           m.is_banned
                             ? "bg-emerald-700 hover:bg-emerald-800 text-white"
-                            : "bg-rose-400/10 hover:bg-rose-400/20 text-rose-300 border border-rose-400/30"
+                            : "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
                         }`}
                       >
                         {m.is_banned ? (
@@ -1160,15 +1154,15 @@ function AdminContent() {
       </section>
 
       {/* Support Settings */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
-        <h2 className="font-extrabold text-base text-white mb-4 flex items-center gap-2">
-          <Headphones className="w-5 h-5 text-emerald-300" />
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
+        <h2 className="font-extrabold text-base text-[#1E1B4B] mb-4 flex items-center gap-2">
+          <Headphones className="w-5 h-5 text-emerald-700" />
           <span>{t("manageSupport")}</span>
         </h2>
 
-        <div className="grid sm:grid-cols-2 gap-3 p-4 rounded-2xl border border-white/[0.06] bg-white/[0.03]">
+        <div className="grid sm:grid-cols-2 gap-3 p-4 rounded-2xl border border-[#EDE9FE] bg-[#FDFCFF]">
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 mb-1">
               Libellé Support Direct
             </label>
             <input
@@ -1177,11 +1171,11 @@ function AdminContent() {
               onChange={(e) =>
                 setSupport((s) => ({ ...s, support_label: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+              className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 mb-1">
               Identifiant / Numéro affiché
             </label>
             <input
@@ -1190,11 +1184,11 @@ function AdminContent() {
               onChange={(e) =>
                 setSupport((s) => ({ ...s, support_handle: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 mb-1">
               Lien direct Support (t.me / wa.me)
             </label>
             <input
@@ -1203,11 +1197,11 @@ function AdminContent() {
               onChange={(e) =>
                 setSupport((s) => ({ ...s, support_url: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-mono"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 mb-1">
               Lien Groupe Officiel VIP
             </label>
             <input
@@ -1216,14 +1210,14 @@ function AdminContent() {
               onChange={(e) =>
                 setSupport((s) => ({ ...s, group_url: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs font-mono"
+              className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs font-mono"
             />
           </div>
         </div>
 
         <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex-1 max-w-sm">
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 mb-1">
               Horaires du support
             </label>
             <input
@@ -1232,7 +1226,7 @@ function AdminContent() {
               onChange={(e) =>
                 setSupport((s) => ({ ...s, support_hours: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0B1020] text-xs"
+              className="w-full px-3 py-2 rounded-lg border border-[#DDD6FE] bg-white text-xs"
             />
           </div>
           <button
@@ -1247,18 +1241,18 @@ function AdminContent() {
       </section>
 
       {/* Admin Security Password */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="font-extrabold text-base text-white flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-[#A78BFA]" />
+            <h2 className="font-extrabold text-base text-[#1E1B4B] flex items-center gap-2">
+              <KeyRound className="w-5 h-5 text-[#7C3AED]" />
               <span>Sécurité du Compte Administrateur</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Personnalisez le mot de passe de votre compte administrateur principal.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-200 text-[11px] font-extrabold self-start sm:self-auto">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold self-start sm:self-auto">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Accès Admin Verrouillé</span>
           </span>
@@ -1269,7 +1263,7 @@ function AdminContent() {
           className="grid sm:grid-cols-3 gap-3 items-end"
         >
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold text-slate-600 mb-1">
               Nouveau mot de passe (min. 8 car.)
             </label>
             <input
@@ -1279,11 +1273,11 @@ function AdminContent() {
               value={newAdminPwd}
               onChange={(e) => setNewAdminPwd(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 rounded-xl border border-white/10 bg-[#0B1020] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-[#DDD6FE] bg-white text-xs"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-slate-300 mb-1">
+            <label className="block text-[11px] font-bold text-slate-600 mb-1">
               Confirmer le mot de passe
             </label>
             <input
@@ -1293,13 +1287,13 @@ function AdminContent() {
               value={confirmAdminPwd}
               onChange={(e) => setConfirmAdminPwd(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 rounded-xl border border-white/10 bg-[#0B1020] text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-[#DDD6FE] bg-white text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={savingAdminPwd}
-            className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+            className="py-2.5 px-4 rounded-xl bg-[#1E1B4B] hover:bg-slate-800 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
           >
             {savingAdminPwd ? t("loading") : "Mettre à jour le mot de passe"}
           </button>
@@ -1307,23 +1301,23 @@ function AdminContent() {
       </section>
 
       {/* Complete Requests Log */}
-      <section className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
-        <h2 className="font-extrabold text-base text-white mb-3">
+      <section className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
+        <h2 className="font-extrabold text-base text-[#1E1B4B] mb-3">
           {t("allRequestsHistory")} ({txs.length})
         </h2>
         <div className="space-y-2">
           {txs.slice(0, 25).map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 p-3 rounded-xl border border-white/[0.06] text-xs"
+              className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[#EDE9FE] text-xs"
             >
               <div className="min-w-0">
-                <span className="font-bold text-white">
+                <span className="font-bold text-[#1E1B4B]">
                   {item.member_name} ({item.member_code}) ·{" "}
                   {item.type === "deposit" ? t("navDeposit") : t("navWithdraw")}{" "}
                   ({item.channel_name})
                 </span>
-                <div className="text-slate-400 mt-0.5 font-mono truncate">
+                <div className="text-slate-500 mt-0.5 font-mono truncate">
                   {new Date(item.created_at).toLocaleString("fr-FR")} ·{" "}
                   {item.type === "deposit"
                     ? `TXID: ${item.reference || "—"}`
@@ -1331,16 +1325,16 @@ function AdminContent() {
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <div className="font-extrabold tabular-nums text-white">
+                <div className="font-extrabold tabular-nums text-[#1E1B4B]">
                   {formatUsd(item.amount)}
                 </div>
                 <span
                   className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     item.status === "approved"
-                      ? "bg-emerald-400/20 text-emerald-200"
+                      ? "bg-emerald-100 text-emerald-800"
                       : item.status === "rejected"
-                      ? "bg-rose-400/20 text-rose-200"
-                      : "bg-amber-400/20 text-amber-200"
+                      ? "bg-rose-100 text-rose-800"
+                      : "bg-amber-100 text-amber-800"
                   }`}
                 >
                   {item.status === "approved"
@@ -1363,21 +1357,21 @@ function AdminContent() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0F1629]/90 rounded-3xl max-w-2xl w-full p-4 shadow-2xl space-y-3"
+            className="bg-white rounded-3xl max-w-2xl w-full p-4 shadow-2xl space-y-3"
           >
             <div className="flex items-center justify-between">
-              <span className="font-extrabold text-sm text-white">
+              <span className="font-extrabold text-sm text-[#1E1B4B]">
                 Capture d’écran preuve de transfert Crypto / FaucetPay
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 cursor-pointer"
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="max-h-[75vh] overflow-auto rounded-2xl bg-[#06121F] flex items-center justify-center p-2">
+            <div className="max-h-[75vh] overflow-auto rounded-2xl bg-slate-900 flex items-center justify-center p-2">
               <img
                 src={previewProofUrl}
                 alt="Preuve de dépôt"
@@ -1397,36 +1391,36 @@ function AdminContent() {
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleAdjustBalance}
-            className="bg-[#0F1629]/90 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-white/10 space-y-4"
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#DDD6FE] space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-base text-white">
+              <h3 className="font-extrabold text-base text-[#1E1B4B]">
                 Ajuster le solde ($) · {adjustModalMember.full_name}
               </h3>
               <button
                 type="button"
                 onClick={() => setAdjustModalMember(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs flex justify-between">
-              <span className="text-slate-400">Solde actuel :</span>
-              <strong className="font-extrabold text-white tabular-nums">
+            <div className="p-3 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-xs flex justify-between">
+              <span className="text-slate-500">Solde actuel :</span>
+              <strong className="font-extrabold text-[#1E1B4B] tabular-nums">
                 {formatUsd(adjustModalMember.balance)}
               </strong>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/10">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#EDE9FE]">
               <button
                 type="button"
                 onClick={() => setAdjustDirection("credit")}
                 className={`py-2 rounded-lg text-xs font-extrabold transition cursor-pointer ${
                   adjustDirection === "credit"
                     ? "bg-emerald-700 text-white"
-                    : "text-slate-200"
+                    : "text-slate-700"
                 }`}
               >
                 + Créditer ($)
@@ -1437,7 +1431,7 @@ function AdminContent() {
                 className={`py-2 rounded-lg text-xs font-extrabold transition cursor-pointer ${
                   adjustDirection === "debit"
                     ? "bg-rose-700 text-white"
-                    : "text-slate-200"
+                    : "text-slate-700"
                 }`}
               >
                 - Débiter ($)
@@ -1445,7 +1439,7 @@ function AdminContent() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
                 Montant en dollars ($)
               </label>
               <input
@@ -1455,12 +1449,12 @@ function AdminContent() {
                 required
                 value={adjustAmount}
                 onChange={(e) => setAdjustAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#0B1020] text-sm font-extrabold tabular-nums"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-sm font-extrabold tabular-nums"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
                 Motif (affiché dans l’historique membre)
               </label>
               <input
@@ -1468,7 +1462,7 @@ function AdminContent() {
                 required
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-white/10 bg-[#0B1020] text-xs"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#DDD6FE] bg-white text-xs"
               />
             </div>
 
@@ -1476,14 +1470,14 @@ function AdminContent() {
               <button
                 type="button"
                 onClick={() => setAdjustModalMember(null)}
-                className="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-100 text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#EDE9FE] text-slate-800 text-xs font-bold cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={adjustSaving}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#1E1B4B] hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
               >
                 {adjustSaving ? t("loading") : "Confirmer"}
               </button>

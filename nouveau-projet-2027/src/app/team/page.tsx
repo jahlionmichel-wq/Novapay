@@ -83,16 +83,16 @@ function TeamContent() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <Users className="w-6 h-6 text-[#A78BFA]" />
+          <h1 className="text-2xl font-extrabold text-[#1E1B4B] flex items-center gap-2">
+            <Users className="w-6 h-6 text-[#7C3AED]" />
             <span>{t("teamTitle")}</span>
           </h1>
-          <p className="text-sm text-slate-300 mt-1">{t("teamSubtitle")}</p>
+          <p className="text-sm text-slate-600 mt-1">{t("teamSubtitle")}</p>
         </div>
 
-        <div className="px-4 py-2.5 rounded-2xl bg-emerald-400/10 border border-emerald-400/30 flex items-center gap-2 shrink-0">
-          <DollarSign className="w-4 h-4 text-emerald-300" />
-          <span className="text-xs font-bold text-emerald-100">
+        <div className="px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2 shrink-0">
+          <DollarSign className="w-4 h-4 text-emerald-700" />
+          <span className="text-xs font-bold text-emerald-900">
             Bonus cumulés :{" "}
             <strong className="text-sm font-extrabold tabular-nums">
               {formatUsd(data?.total_bonus || 0)}
@@ -102,12 +102,12 @@ function TeamContent() {
       </div>
 
       {/* Invite Link Box */}
-      <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
-        <div className="font-bold text-sm text-white">
+      <div className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
+        <div className="font-bold text-sm text-[#1E1B4B]">
           {t("inviteLinkTitle")}
         </div>
         <div className="mt-2.5 flex flex-col sm:flex-row gap-2.5">
-          <div className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs text-[#C4B5FD] break-all">
+          <div className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] font-mono text-xs text-[#4C1D95] break-all">
             {inviteUrl || "—"}
           </div>
           <button
@@ -136,13 +136,13 @@ function TeamContent() {
               onClick={() => setLevelFilter(active ? "all" : card.lvl)}
               className={`rounded-2xl p-4 text-center border transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-white border-transparent shadow-sm"
-                  : "bg-[#0F1629]/90 border-white/10 hover:border-[#A78BFA]/50"
+                  ? "bg-[#1E1B4B] text-white border-[#1E1B4B] shadow-sm"
+                  : "bg-white border-[#DDD6FE] hover:border-[#7C3AED]/50"
               }`}
             >
               <div
                 className={`text-2xl font-extrabold tabular-nums ${
-                  active ? "text-[#22D3EE]" : "text-white"
+                  active ? "text-[#22D3EE]" : "text-[#1E1B4B]"
                 }`}
               >
                 {loading ? "—" : card.count}
@@ -150,7 +150,7 @@ function TeamContent() {
               <div className="text-xs font-bold mt-0.5">{card.label}</div>
               <div
                 className={`text-[10px] font-semibold mt-1 ${
-                  active ? "text-slate-300" : "text-slate-400"
+                  active ? "text-slate-300" : "text-slate-500"
                 }`}
               >
                 Commission : {card.rate}
@@ -161,22 +161,22 @@ function TeamContent() {
       </div>
 
       {/* Bonus Notice */}
-      <div className="p-4 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-xs text-amber-100 flex items-start gap-2.5 leading-relaxed">
-        <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
+        <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <span>{t("teamBonusNotice")}</span>
       </div>
 
       {/* Members Directory */}
-      <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-5">
+      <div className="bg-white rounded-2xl border border-[#DDD6FE] p-5">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-extrabold text-base text-white">
+          <h2 className="font-extrabold text-base text-[#1E1B4B]">
             Membres rattachés ({filtered.length})
           </h2>
           {levelFilter !== "all" && (
             <button
               type="button"
               onClick={() => setLevelFilter("all")}
-              className="text-xs font-bold text-[#A78BFA] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
             >
               Afficher les 3 niveaux
             </button>
@@ -188,12 +188,12 @@ function TeamContent() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-14 rounded-xl bg-white/10 animate-pulse"
+                className="h-14 rounded-xl bg-slate-100 animate-pulse"
               />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-8">
+          <p className="text-sm text-slate-500 text-center py-8">
             {t("noTeamMembers")}
           </p>
         ) : (
@@ -201,17 +201,17 @@ function TeamContent() {
             {filtered.map((m) => (
               <div
                 key={`${m.level}-${m.id}`}
-                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-white/[0.06] bg-white/[0.03]"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#EDE9FE] bg-[#FDFCFF]"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-[#22D3EE] text-[11px] font-extrabold shrink-0">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#1E1B4B] text-[#22D3EE] text-[11px] font-extrabold shrink-0">
                     Niv. {m.level}
                   </span>
                   <div className="min-w-0">
-                    <div className="font-bold text-sm text-white truncate">
+                    <div className="font-bold text-sm text-[#1E1B4B] truncate">
                       {m.full_name}
                     </div>
-                    <div className="text-xs text-slate-400 font-mono">
+                    <div className="text-xs text-slate-500 font-mono">
                       {m.member_code} · {t("joinedOn")}{" "}
                       {new Date(m.created_at).toLocaleDateString("fr-FR")}
                     </div>
@@ -221,8 +221,8 @@ function TeamContent() {
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
                     m.active_plan_code
-                      ? "bg-amber-400/20 text-amber-100"
-                      : "bg-white/10 text-slate-400"
+                      ? "bg-amber-100 text-amber-900"
+                      : "bg-slate-100 text-slate-500"
                   }`}
                 >
                   <Award className="w-3 h-3" />

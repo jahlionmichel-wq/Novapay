@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
-import { Sora, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
-import { ensureInitialized } from "@/lib/bootstrap";
-import { getCurrentUser, serializeUser, type SerializedUser } from "@/lib/auth";
-import { logRequest } from "@/lib/reqlog";
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
-
-const sora = Sora({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-sora",
+  variable: "--font-jakarta",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -28,31 +22,11 @@ export const metadata: Metadata = {
     "Plateforme membre VIP avec solde en dollars ($), tâches quotidiennes, parrainage 3 niveaux et paiements Crypto (USDT, TRX, LTC) & FaucetPay.",
 };
 
-/**
- * Resolve the session on the server for the very first render, so the app is
- * already authenticated when the HTML arrives (no dependency on a client-side
- * fetch succeeding). Never throws: a DB hiccup must not take the site down.
- */
-async function resolveInitialUser(): Promise<SerializedUser | null> {
-  try {
-    const h = await headers();
-    logRequest(`page ${h.get("x-ht-path") || "?"}`, h);
-    await ensureInitialized();
-    const user = await getCurrentUser();
-    return user ? serializeUser(user) : null;
-  } catch (err) {
-    console.error("resolveInitialUser error:", err);
-    return null;
-  }
-}
-
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const initialUser = await resolveInitialUser();
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={`${sora.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#070B1A] text-slate-100 antialiased">
-        <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
+    <html lang="fr" className={`${jakarta.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-[#F3F6FC] text-[#11172A] antialiased">
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

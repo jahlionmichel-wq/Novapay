@@ -144,7 +144,7 @@ function TasksContent() {
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#0E7490] text-white p-6 shadow-md">
+      <div className="rounded-3xl bg-gradient-to-r from-[#312E81] via-[#4C1D95] to-[#4C1D95] text-white p-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#22D3EE]">
@@ -161,7 +161,7 @@ function TasksContent() {
             <button
               type="button"
               onClick={() => router.push("/plans")}
-              className="px-4 py-2.5 rounded-xl bg-[#22D3EE] text-[#06121F] text-xs font-extrabold hover:bg-[#67E8F9] transition shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#22D3EE] text-[#1E1B4B] text-xs font-extrabold hover:bg-amber-300 transition shrink-0 cursor-pointer"
             >
               {t("navPlans")} →
             </button>
@@ -171,40 +171,40 @@ function TasksContent() {
 
       {/* 4 Summary Cards */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs text-slate-400 font-semibold">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs text-slate-500 font-semibold">
             {t("activePlanLabel")}
           </div>
-          <div className="text-lg font-extrabold text-white mt-1">
+          <div className="text-lg font-extrabold text-[#1E1B4B] mt-1">
             {currentPlan
               ? `${currentPlan.code} · ${currentPlan.name}`
               : t("none")}
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs text-slate-400 font-semibold">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs text-slate-500 font-semibold">
             {t("indicativeDaily")}
           </div>
-          <div className="text-lg font-extrabold text-emerald-300 mt-1 tabular-nums">
+          <div className="text-lg font-extrabold text-emerald-700 mt-1 tabular-nums">
             {currentPlan ? `+${formatUsd(currentPlan.daily_gain)}` : "—"}
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs text-slate-400 font-semibold">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs text-slate-500 font-semibold">
             {t("indicativePerTask")}
           </div>
-          <div className="text-lg font-extrabold text-emerald-300 mt-1 tabular-nums">
+          <div className="text-lg font-extrabold text-emerald-700 mt-1 tabular-nums">
             {currentPlan ? `+${formatUsd(currentPlan.per_task_gain)}` : "—"}
           </div>
         </div>
 
-        <div className="bg-[#0F1629]/90 rounded-2xl border border-white/10 p-4">
-          <div className="text-xs text-slate-400 font-semibold">
+        <div className="bg-white rounded-2xl border border-[#DDD6FE] p-4">
+          <div className="text-xs text-slate-500 font-semibold">
             {t(allDone ? "nextCycleIn" : "cycleStatus")}
           </div>
-          <div className="text-base font-extrabold text-[#A78BFA] mt-1 tabular-nums flex items-center gap-1.5">
+          <div className="text-base font-extrabold text-[#7C3AED] mt-1 tabular-nums flex items-center gap-1.5">
             <Clock className="w-4 h-4 shrink-0" />
             <span>
               {hasPlan
@@ -223,7 +223,7 @@ function TasksContent() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-2xl bg-[#0F1629]/90 border border-white/10 animate-pulse"
+              className="h-24 rounded-2xl bg-white border border-[#DDD6FE] animate-pulse"
             />
           ))}
         </div>
@@ -238,12 +238,12 @@ function TasksContent() {
             return (
               <div
                 key={task.code}
-                className={`rounded-2xl bg-[#0F1629]/90 border p-4 transition ${
+                className={`rounded-2xl bg-white border p-4 transition ${
                   isDone
-                    ? "border-emerald-400/30 bg-emerald-400/10"
+                    ? "border-emerald-200 bg-emerald-50/30"
                     : isRunning
-                    ? "border-[#A78BFA] shadow-md"
-                    : "border-white/10"
+                    ? "border-[#7C3AED] shadow-md"
+                    : "border-[#DDD6FE]"
                 } ${hasPlan ? "" : "opacity-75"}`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -251,8 +251,8 @@ function TasksContent() {
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
                         isDone
-                          ? "bg-emerald-400/20 text-emerald-200"
-                          : "bg-white/5 text-white border border-white/10"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-[#F5F3FF] text-[#1E1B4B] border border-[#DDD6FE]"
                       }`}
                     >
                       {isDone ? (
@@ -262,11 +262,11 @@ function TasksContent() {
                       )}
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm text-white leading-snug">
+                      <h3 className="font-bold text-sm text-[#1E1B4B] leading-snug">
                         {label}
                       </h3>
                       {currentPlan && (
-                        <span className="inline-block mt-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 px-2 py-0.5 rounded-lg tabular-nums">
+                        <span className="inline-block mt-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-lg tabular-nums">
                           +{formatUsd(currentPlan.per_task_gain)}
                         </span>
                       )}
@@ -276,10 +276,10 @@ function TasksContent() {
                   <span
                     className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${
                       isDone
-                        ? "bg-emerald-400/20 text-emerald-200"
+                        ? "bg-emerald-100 text-emerald-800"
                         : hasPlan
-                        ? "bg-amber-400/20 text-amber-100"
-                        : "bg-white/10 text-slate-400"
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-slate-100 text-slate-500"
                     }`}
                   >
                     {t(isDone ? "doneLabel" : hasPlan ? "todoLabel" : "lockedLabel")}
@@ -288,13 +288,13 @@ function TasksContent() {
 
                 {isRunning && (
                   <div className="mt-3">
-                    <div className="flex justify-between text-[11px] font-bold text-[#A78BFA] mb-1">
+                    <div className="flex justify-between text-[11px] font-bold text-[#7C3AED] mb-1">
                       <span>{t("validating")}</span>
                       <span className="tabular-nums">{progress}%</span>
                     </div>
-                    <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#A78BFA] to-[#22D3EE] transition-all duration-100"
+                        className="h-full bg-gradient-to-r from-[#7C3AED] to-[#22D3EE] transition-all duration-100"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -306,7 +306,7 @@ function TasksContent() {
                     type="button"
                     disabled={Boolean(activeTaskCode)}
                     onClick={() => startTask(task.code, label)}
-                    className="mt-3 w-full py-2 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                    className="mt-3 w-full py-2 rounded-xl bg-[#1E1B4B] hover:bg-[#312E81] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{t("validateTask")}</span>
@@ -314,7 +314,7 @@ function TasksContent() {
                 )}
 
                 {!hasPlan && (
-                  <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold">
+                  <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
                     <Lock className="w-3.5 h-3.5" />
                     <span>{t("planRequired")}</span>
                   </div>
