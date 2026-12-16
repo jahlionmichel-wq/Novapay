@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #070b1a;
+    background-image:
+      radial-gradient(900px 520px at -10% -10%, rgba(124, 58, 237, 0.30), transparent 60%),
+      radial-gradient(820px 520px at 110% 110%, rgba(34, 211, 238, 0.16), transparent 60%),
+      radial-gradient(620px 420px at 60% -5%, rgba(79, 70, 229, 0.16), transparent 60%);
+    background-attachment: fixed;
+    color: #e2e8f0;
+    -webkit-font-smoothing: antialiased;
+    font-family: var(--font-sora), ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", Roboto, sans-serif;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+  }
+
+  input[type="checkbox"] {
+    accent-color: #7c3aed;
+  }
+
+  ::selection {
+    background: rgba(124, 58, 237, 0.55);
+    color: #fff;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gradient headline text */
+.text-gradient {
+  background: linear-gradient(92deg, #c4b5fd 0%, #a78bfa 35%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft glow used by primary CTAs and the balance card */
+.glow-violet {
+  box-shadow: 0 10px 40px -12px rgba(124, 58, 237, 0.65);
+}
+
+.glow-cyan {
+  box-shadow: 0 10px 40px -12px rgba(34, 211, 238, 0.45);
+}
