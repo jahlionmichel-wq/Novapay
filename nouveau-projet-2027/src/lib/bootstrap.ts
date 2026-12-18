@@ -264,18 +264,6 @@ async function runBootstrap(): Promise<void> {
     ]);
   }
 
-  // Keep the existing VIP codes, prices and rewards; only refresh their display names.
-  await Promise.all([
-    db.update(vipPlans).set({ name: "NOVA Moyen" }).where(eq(vipPlans.code, "V1")),
-    db.update(vipPlans).set({ name: "NOVA Bronze" }).where(eq(vipPlans.code, "V2")),
-    db.update(vipPlans).set({ name: "NOVA Silver" }).where(eq(vipPlans.code, "V3")),
-    db.update(vipPlans).set({ name: "NOVA Gold" }).where(eq(vipPlans.code, "V4")),
-    db.update(vipPlans).set({ name: "NOVA Platinum" }).where(eq(vipPlans.code, "V5")),
-    db.update(vipPlans).set({ name: "NOVA Diamond" }).where(eq(vipPlans.code, "V6")),
-    db.update(vipPlans).set({ name: "NOVA Millionnaire" }).where(eq(vipPlans.code, "V7")),
-    db.update(vipPlans).set({ name: "NOVA Billionaire" }).where(eq(vipPlans.code, "V8")),
-  ]);
-
   // 2. Seed Crypto & FaucetPay Payment Channels
   const [{ value: channelsCount }] = await db
     .select({ value: count() })

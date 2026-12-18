@@ -12,14 +12,40 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { formatUsd } from "@/lib/i18n";
+import { hasValidVipForWithdrawal } from "@/lib/vip-eligibility";
 
 type PaymentChannel = {
   id: number;
   name: string;
+  asset?: string;
   channel_type: "faucetpay" | "crypto";
   network: string;
   min_withdraw: number;
   withdraw_enabled: boolean;
+};
+
+function getChannelAsset(channel: PaymentChannel): string {
+  if (channel.asset) return channel.asset;
+  const match = channel.name.match(
+    /^(USDT|USDC|BTC|ETH|LTC|TRX|DOGE|BNB|SOL|BCH|DASH|DGB|ZEC|FEY)\b/i
+  );
+  return match
+    ? match[1].toUpperCase()
+    : channel.channel_type === "faucetpay"
+      ? "FaucetPay"
+      : "Crypto";
+}
+
+function getChannelLabel(channel: PaymentChannel): string {
+  return channel.channel_type === "faucetpay"
+    ? channel.name
+    : `${getChannelAsset(channel)} · ${channel.network}`;
+}
+
+type VipPlan = {
+  code: string;
+  is_active: boolean;
+  duration_days: number;
 };
 
 export default function WithdrawPage() {
@@ -31,10 +57,12 @@ export default function WithdrawPage() {
 }
 
 function WithdrawContent() {
-  const { user, t, showToast, refreshUser } = useAuth();
+  const { user, lang, t, showToast, refreshUser } = useAuth();
   const router = useRouter();
 
   const [channels, setChannels] = useState<PaymentChannel[]>([]);
+  const [vipPlans, setVipPlans] = useState<VipPlan[]>([]);
+  const [vipLoading, setVipLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [receiverAddress, setReceiverAddress] = useState("");
@@ -42,7 +70,34 @@ function WithdrawContent() {
   const [errorMsg, setErrorMsg] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const isEligible = Boolean(user?.active_plan_code);
+  const activeVip = vipPlans.find((plan) => plan.code === user?.active_plan_code);
+  const isEligible = Boolean(
+    activeVip &&
+      hasValidVipForWithdrawal(
+        user?.plan_activated_at ?? null,
+        activeVip.duration_days,
+        activeVip.is_active
+      )
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/plans", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Plans indisponibles");
+        return res.json();
+      })
+      .then((data) => {
+        if (mounted && Array.isArray(data)) setVipPlans(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setVipLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/channels")
@@ -79,18 +134,16 @@ function WithdrawContent() {
     setSuccess(false);
 
     if (!isEligible) {
-      setErrorMsg("Activez d’abord un plan VIP pour débloquer les retraits.");
+      setErrorMsg(t(user?.active_plan_code ? "vipExpired" : "eligibleNo"));
       return;
     }
     if (!selectedChannel) {
       setErrorMsg("Veuillez sélectionner un canal de réception.");
       return;
     }
-    if (rawAmount < selectedChannel.min_withdraw || rawAmount > 5000) {
+    if (rawAmount < 5 || rawAmount > 5000) {
       setErrorMsg(
-        `Le retrait sur ${selectedChannel.name} doit être compris entre ${formatUsd(
-          selectedChannel.min_withdraw
-        )} et $5,000.00.`
+        `Le retrait sur ${selectedChannel.name} doit être compris entre $5.00 et $5,000.00.`
       );
       return;
     }
@@ -179,7 +232,11 @@ function WithdrawContent() {
             ) : (
               <AlertCircle className="w-4 h-4" />
             )}
-            <span>{t(isEligible ? "eligibleYes" : "eligibleNo")}</span>
+            <span>
+              {vipLoading
+                ? t("loading")
+                : t(isEligible ? "eligibleYes" : user?.active_plan_code ? "vipExpired" : "eligibleNo")}
+            </span>
           </div>
           {!isEligible && (
             <button
@@ -223,7 +280,7 @@ function WithdrawContent() {
                 value={ch.id}
                 disabled={!ch.withdraw_enabled}
               >
-                {ch.name} (Min {formatUsd(ch.min_withdraw)})
+                {getChannelLabel(ch)} (Min {formatUsd(5)})
                 {!ch.withdraw_enabled ? ` — ${t("unavailable")}` : ""}
               </option>
             ))}
@@ -234,7 +291,7 @@ function WithdrawContent() {
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-bold text-slate-700">
               {t("amountLabel")} (Min{" "}
-              {formatUsd(selectedChannel?.min_withdraw || 2)} – Max $5,000.00)
+              {formatUsd(5)} – Max $5,000.00)
             </label>
             <button
               type="button"
@@ -253,7 +310,7 @@ function WithdrawContent() {
             <input
               type="number"
               step="0.01"
-              min={selectedChannel?.min_withdraw || 2}
+              min={5}
               max={5000}
               required
               value={amount}
@@ -296,10 +353,20 @@ function WithdrawContent() {
             placeholder={
               selectedChannel?.channel_type === "faucetpay"
                 ? "votre-email@faucetpay.io ou @pseudo"
-                : `Adresse ${selectedChannel?.network || "Wallet Crypto"}`
+                : selectedChannel
+                  ? `Adresse ${getChannelAsset(selectedChannel)} · ${selectedChannel.network}`
+                  : "Adresse Wallet Crypto"
             }
             className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD6FE] bg-white text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
           />
+          {selectedChannel?.channel_type === "crypto" && (
+            <p className="mt-1.5 text-[11px] font-semibold text-slate-500">
+              {lang === "en" ? "Selected crypto: " : "Crypto sélectionnée : "}
+              <span className="text-[#7047EB]">
+                {getChannelAsset(selectedChannel)} · {selectedChannel.network}
+              </span>
+            </p>
+          )}
         </div>
 
         {errorMsg && (

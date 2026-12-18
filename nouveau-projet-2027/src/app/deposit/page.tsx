@@ -24,6 +24,7 @@ type PaymentChannel = {
   wallet_or_email: string;
   account_label: string;
   min_deposit: number;
+  vip_minimum_deposit: number | null;
   min_withdraw: number;
   deposit_enabled: boolean;
   withdraw_enabled: boolean;
@@ -84,7 +85,7 @@ function DepositContent() {
   const [channels, setChannels] = useState<PaymentChannel[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [amount, setAmount] = useState("15");
+  const [amount, setAmount] = useState("");
   const [senderAddress, setSenderAddress] = useState("");
   const [reference, setReference] = useState("");
   const [proof, setProof] = useState<{ name: string; dataUrl: string } | null>(
@@ -102,7 +103,10 @@ function DepositContent() {
         if (Array.isArray(data)) {
           setChannels(data);
           const firstEnabled = data.find((c: PaymentChannel) => c.deposit_enabled);
-          if (firstEnabled) setSelectedId(firstEnabled.id);
+          if (firstEnabled) {
+            setSelectedId(firstEnabled.id);
+            setAmount(firstEnabled.min_deposit.toFixed(2));
+          }
         }
       })
       .catch(() => {})
@@ -110,7 +114,12 @@ function DepositContent() {
   }, []);
 
   const selectedChannel =
-    channels.find((c) => c.id === selectedId) || channels[0] || null;
+    channels.find((c) => c.id === selectedId && c.deposit_enabled) || null;
+  const quickAmounts = selectedChannel
+    ? [...new Set([selectedChannel.min_deposit, ...QUICK_AMOUNTS_USD])]
+        .filter((value) => value >= selectedChannel.min_deposit)
+        .sort((a, b) => a - b)
+    : [];
 
   useEffect(() => {
     if (!selectedChannel || senderAddress) return;
@@ -227,7 +236,15 @@ function DepositContent() {
 
       <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
         <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-        <span>{t("depositMinNotice")}</span>
+          <span>
+            {t("depositMinNotice")}{" "}
+            {selectedChannel && (
+              <strong>
+                {lang === "en" ? "Current minimum: " : "Minimum actuel : "}
+                {formatUsd(selectedChannel.min_deposit)}.
+              </strong>
+            )}
+          </span>
       </div>
 
       {/* Payment Channels Selector Cards */}
@@ -251,6 +268,11 @@ function DepositContent() {
                 onClick={() => {
                   if (ch.deposit_enabled) {
                     setSelectedId(ch.id);
+                    setAmount((previous) =>
+                      Number(previous) >= ch.min_deposit
+                        ? previous
+                        : ch.min_deposit.toFixed(2)
+                    );
                     setSenderAddress(
                       ch.channel_type === "faucetpay"
                         ? user?.faucetpay_email || ""
@@ -375,7 +397,7 @@ function DepositContent() {
             {t("amountLabel")}
           </label>
           <div className="flex flex-wrap gap-2 mb-2.5">
-            {QUICK_AMOUNTS_USD.map((preset) => (
+            {quickAmounts.map((preset) => (
               <button
                 key={preset}
                 type="button"
@@ -397,7 +419,7 @@ function DepositContent() {
             <input
               type="number"
               step="0.01"
-              min={selectedChannel?.min_deposit || 5}
+              min={selectedChannel?.min_deposit ?? 0}
               required
               value={amount}
               onChange={(e) => setAmount(e.target.value)}

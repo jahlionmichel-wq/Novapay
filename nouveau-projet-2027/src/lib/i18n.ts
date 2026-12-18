@@ -154,7 +154,7 @@ export const DICTIONARY = {
     depositSubtitle:
       "Envoyez votre dépôt en USD vers l’un des canaux officiels (FaucetPay ou Crypto on-chain), puis déclarez votre TXID / identifiant et votre capture d’écran. Disponible 24h/24.",
     depositMinNotice:
-      "Minimum général : $5.00 USD. Vérifiez toujours le réseau (FaucetPay, TRC20, BEP20, LTC) avant d’envoyer. Le solde en $ est crédité après validation par l’administrateur.",
+      "Le dépôt minimum suit le prix du palier VIP actif le moins cher (et le minimum propre au canal s’il est plus élevé). Vérifiez le réseau avant d’envoyer. Votre solde en $ sera crédité après validation par l’administrateur.",
     channelLabel: "Mode de paiement (Crypto / FaucetPay)",
     amountLabel: "Montant en USD ($)",
     senderAddressLabel: "Votre adresse Wallet expéditrice ou E-mail FaucetPay",
@@ -167,11 +167,12 @@ export const DICTIONARY = {
     withdrawSubtitle:
       "Retirez votre solde disponible en dollars ($) vers votre compte FaucetPay ou votre portefeuille Crypto personnel.",
     withdrawRulesNotice:
-      "Retraits traités 7j/7 · Minimum : $2.00 (FaucetPay) / $5.00 (Crypto) · Maximum : $5,000.00 · Frais de traitement : 5 % · 1 retrait en attente maximum.",
+      "Retraits traités 7j/7 · Minimum : $5.00 pour tous les canaux (Crypto et FaucetPay) · Maximum : $5,000.00 · Frais de traitement : 5 % · 1 retrait en attente maximum.",
     windowOpen: "Guichet Crypto & FaucetPay ouvert 24h/24",
     eligibilityLabel: "Éligibilité au retrait",
     eligibleYes: "Plan VIP actif — Retrait autorisé",
     eligibleNo: "Activez d’abord un plan VIP",
+    vipExpired: "Votre palier VIP est inactif ou expiré : activez un nouveau palier pour retirer.",
     receiveChannel: "Canal de réception (Crypto / FaucetPay)",
     receiveAddress: "Adresse Wallet de réception ou E-mail / Pseudo FaucetPay",
     feePreview: "Frais de traitement (5 %)",
@@ -316,7 +317,7 @@ export const DICTIONARY = {
     depositSubtitle:
       "Send your USD equivalent to one of our official FaucetPay or Crypto addresses below, then submit your TXID/reference and screenshot proof.",
     depositMinNotice:
-      "Minimum deposit: $5.00 USD. Always double-check the network (FaucetPay, TRC20, BEP20, LTC) before sending. Credited after admin review.",
+      "The minimum deposit follows the lowest active VIP price (or the payment channel minimum if higher). Double-check the network before sending. Credited after admin review.",
     channelLabel: "Payment Method (Crypto / FaucetPay)",
     amountLabel: "Amount in USD ($)",
     senderAddressLabel: "Your Sender Wallet or FaucetPay Email",
@@ -329,11 +330,12 @@ export const DICTIONARY = {
     withdrawSubtitle:
       "Withdraw your available USD ($) balance to your FaucetPay account or personal Crypto wallet.",
     withdrawRulesNotice:
-      "Processed 7 days/week · Minimum: $2.00 (FaucetPay) / $5.00 (Crypto) · Max: $5,000.00 · Processing fee: 5% · Max 1 pending withdrawal at a time.",
+      "Processed 7 days/week · Minimum: $5.00 for all payment channels (Crypto and FaucetPay) · Max: $5,000.00 · Processing fee: 5% · Max 1 pending withdrawal at a time.",
     windowOpen: "Crypto & FaucetPay Desk Open 24/7",
     eligibilityLabel: "Withdrawal Eligibility",
     eligibleYes: "Active VIP Plan — Eligible",
     eligibleNo: "Activate a VIP plan first",
+    vipExpired: "Your VIP tier is inactive or expired. Activate a new tier to withdraw.",
     receiveChannel: "Payout Method (Crypto / FaucetPay)",
     receiveAddress: "Destination Wallet Address or FaucetPay Email / Username",
     feePreview: "Processing Fee (5%)",

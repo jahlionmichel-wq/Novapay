@@ -26,6 +26,7 @@ type TxItem = {
   type: "deposit" | "withdraw";
   channel_name: string;
   amount: number;
+  fee: number;
   net_amount: number;
   reference: string | null;
   status: "pending" | "approved" | "rejected";
@@ -50,7 +51,7 @@ export default function HomePage() {
 }
 
 function HomeContent() {
-  const { user, t, showToast } = useAuth();
+  const { user, lang, t, showToast } = useAuth();
   const router = useRouter();
 
   const [todayTasks, setTodayTasks] = useState(0);
@@ -373,14 +374,27 @@ function HomeContent() {
                     </span>
                   </div>
                   <div className="text-xs text-slate-500 mt-0.5 truncate font-mono">
-                    {new Date(item.created_at).toLocaleString("fr-FR")} · Réf:{" "}
-                    {item.reference || "—"}
+                    {new Date(item.created_at).toLocaleString("fr-FR")}
+                    {item.type === "withdraw"
+                      ? ` · ${lang === "en" ? "Gross" : "Brut"} ${formatUsd(item.amount)} · ${
+                          lang === "en" ? "Fee" : "Frais"
+                        } ${formatUsd(item.fee)} · ${
+                          lang === "en" ? "Net received" : "Net reçu"
+                        } ${formatUsd(item.net_amount)}`
+                      : ` · Réf: ${item.reference || "—"}`}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-extrabold text-sm tabular-nums text-[#1E1B4B]">
-                    {formatUsd(item.amount)}
+                    {formatUsd(
+                      item.type === "withdraw" ? item.net_amount : item.amount
+                    )}
                   </div>
+                  {item.type === "withdraw" && (
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      {lang === "en" ? "Net received" : "Net reçu"}
+                    </div>
+                  )}
                   <span
                     className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       item.status === "approved"

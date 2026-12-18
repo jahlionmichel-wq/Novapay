@@ -54,6 +54,7 @@ type AdminChannel = {
   wallet_or_email: string;
   account_label: string;
   min_deposit: number;
+  channel_min_deposit: number;
   min_withdraw: number;
   deposit_enabled: boolean;
   withdraw_enabled: boolean;
@@ -234,7 +235,7 @@ function AdminContent() {
       const res = await fetch("/api/channels", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(ch),
+        body: JSON.stringify({ ...ch, min_deposit: ch.channel_min_deposit }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur sauvegarde canal");
@@ -887,11 +888,11 @@ function AdminContent() {
                   <input
                     type="number"
                     step="0.5"
-                    value={ch.min_deposit}
+                    value={ch.channel_min_deposit}
                     onChange={(e) =>
                       updateChannelField(
                         ch.id,
-                        "min_deposit",
+                        "channel_min_deposit",
                         Number(e.target.value)
                       )
                     }

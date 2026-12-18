@@ -3,21 +3,53 @@ import { asc, eq } from "drizzle-orm";
 import { db, paymentChannels } from "@/db";
 import { ensureInitialized } from "@/lib/bootstrap";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  effectiveDepositMinimumCents,
+  getMinimumVipDepositCents,
+  MIN_WITHDRAW_CENTS,
+} from "@/lib/payment-limits";
 
 export const dynamic = "force-dynamic";
 
-function serializeChannel(c: typeof paymentChannels.$inferSelect) {
+function getChannelAsset(c: typeof paymentChannels.$inferSelect): string {
+  const codeAssets: Record<string, string> = {
+    faucetpay: "FaucetPay",
+    usdt_trc20: "USDT",
+    usdt_bep20: "USDT",
+    trx_trc20: "TRX",
+    ltc_crypto: "LTC",
+  };
+  if (codeAssets[c.code]) return codeAssets[c.code];
+
+  const match = c.name.match(
+    /^(USDT|USDC|BTC|ETH|LTC|TRX|DOGE|BNB|SOL|BCH|DASH|DGB|ZEC|FEY)\b/i
+  );
+  return match ? match[1].toUpperCase() : c.channelType === "faucetpay" ? "FaucetPay" : "Crypto";
+}
+
+function serializeChannel(
+  c: typeof paymentChannels.$inferSelect,
+  vipMinimumCents: number | null
+) {
+  const minDepositCents = effectiveDepositMinimumCents(
+    c.minDepositCents,
+    vipMinimumCents
+  );
   return {
     id: c.id,
     code: c.code,
     name: c.name,
+    asset: getChannelAsset(c),
     channel_type: c.channelType as "faucetpay" | "crypto",
     network: c.network,
     wallet_or_email: c.walletOrEmail,
     account_label: c.accountLabel,
-    min_deposit: Number((c.minDepositCents / 100).toFixed(2)),
-    min_withdraw: Number((c.minWithdrawCents / 100).toFixed(2)),
-    deposit_enabled: c.depositEnabled,
+    min_deposit: Number((minDepositCents / 100).toFixed(2)),
+    channel_min_deposit: Number((c.minDepositCents / 100).toFixed(2)),
+    vip_minimum_deposit:
+      vipMinimumCents === null ? null : Number((vipMinimumCents / 100).toFixed(2)),
+    min_withdraw: MIN_WITHDRAW_CENTS / 100,
+    deposit_enabled: c.depositEnabled && vipMinimumCents !== null,
     withdraw_enabled: c.withdrawEnabled,
     sort_order: c.sortOrder,
   };
@@ -26,11 +58,15 @@ function serializeChannel(c: typeof paymentChannels.$inferSelect) {
 export async function GET() {
   try {
     await ensureInitialized();
-    const rows = await db
-      .select()
-      .from(paymentChannels)
-      .orderBy(asc(paymentChannels.sortOrder), asc(paymentChannels.id));
-    return NextResponse.json(rows.map(serializeChannel));
+    const [rows, vipMinimumCents] = await Promise.all([
+      db.select()
+        .from(paymentChannels)
+        .orderBy(asc(paymentChannels.sortOrder), asc(paymentChannels.id)),
+      getMinimumVipDepositCents(),
+    ]);
+    return NextResponse.json(
+      rows.map((channel) => serializeChannel(channel, vipMinimumCents))
+    );
   } catch (err) {
     console.error("GET /api/channels error:", err);
     return NextResponse.json({ error: "Erreur chargement canaux." }, { status: 500 });
@@ -76,9 +112,8 @@ export async function PUT(req: NextRequest) {
     if (typeof body.min_deposit === "number" && body.min_deposit > 0) {
       updates.minDepositCents = Math.round(body.min_deposit * 100);
     }
-    if (typeof body.min_withdraw === "number" && body.min_withdraw > 0) {
-      updates.minWithdrawCents = Math.round(body.min_withdraw * 100);
-    }
+    // The withdrawal minimum is fixed at $5 for all payment channels.
+    updates.minWithdrawCents = MIN_WITHDRAW_CENTS;
 
     const nextWallet = updates.walletOrEmail ?? existing.walletOrEmail;
     const nextDepositEnabled =
@@ -109,7 +144,8 @@ export async function PUT(req: NextRequest) {
       .where(eq(paymentChannels.id, id))
       .returning();
 
-    return NextResponse.json(serializeChannel(updated));
+    const vipMinimumCents = await getMinimumVipDepositCents();
+    return NextResponse.json(serializeChannel(updated, vipMinimumCents));
   } catch (err) {
     console.error("PUT /api/channels error:", err);
     return NextResponse.json({ error: "Erreur sauvegarde canal." }, { status: 500 });
@@ -131,7 +167,7 @@ export async function POST(req: NextRequest) {
     const walletOrEmail = String(body.wallet_or_email || "").trim();
     const accountLabel = String(body.account_label || "Compte Officiel").trim();
     const minDeposit = Math.max(1, Number(body.min_deposit || 5));
-    const minWithdraw = Math.max(1, Number(body.min_withdraw || 2));
+    const minWithdraw = MIN_WITHDRAW_CENTS / 100;
 
     if (!name || !walletOrEmail) {
       return NextResponse.json(
@@ -158,7 +194,8 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json(serializeChannel(created));
+    const vipMinimumCents = await getMinimumVipDepositCents();
+    return NextResponse.json(serializeChannel(created, vipMinimumCents));
   } catch (err) {
     console.error("POST /api/channels error:", err);
     return NextResponse.json({ error: "Erreur ajout canal." }, { status: 500 });

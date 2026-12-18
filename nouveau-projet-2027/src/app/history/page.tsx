@@ -46,7 +46,7 @@ export default function HistoryPage() {
 }
 
 function HistoryContent() {
-  const { t } = useAuth();
+  const { lang, t } = useAuth();
   const [txs, setTxs] = useState<TxItem[]>([]);
   const [ledger, setLedger] = useState<LedgerItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,15 +147,26 @@ function HistoryContent() {
                     {new Date(item.created_at).toLocaleString("fr-FR")} ·{" "}
                     {item.type === "deposit"
                       ? `TXID: ${item.reference || "—"}`
-                      : `Dest: ${item.receiver_address || "—"} (Net ${formatUsd(
-                          item.net_amount
-                        )})`}
+                      : `${lang === "en" ? "To" : "Dest"}: ${item.receiver_address || "—"} · ${
+                          lang === "en" ? "Gross" : "Brut"
+                        } ${formatUsd(item.amount)} · ${
+                          lang === "en" ? "Fee" : "Frais"
+                        } ${formatUsd(item.fee)} · ${
+                          lang === "en" ? "Net received" : "Net reçu"
+                        } ${formatUsd(item.net_amount)}`}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-extrabold text-sm tabular-nums text-[#1E1B4B]">
-                    {formatUsd(item.amount)}
+                    {formatUsd(
+                      item.type === "withdraw" ? item.net_amount : item.amount
+                    )}
                   </div>
+                  {item.type === "withdraw" && (
+                    <div className="text-[10px] text-slate-500 font-semibold">
+                      {lang === "en" ? "Net received" : "Net reçu"}
+                    </div>
+                  )}
                   <span
                     className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       item.status === "approved"

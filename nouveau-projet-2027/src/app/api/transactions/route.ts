@@ -6,10 +6,17 @@ import {
   paymentChannels,
   users,
   ledgerEntries,
+  vipPlans,
 } from "@/db";
 import { ensureInitialized } from "@/lib/bootstrap";
 import { getCurrentUser } from "@/lib/auth";
 import { sendPaymentRequestNotification } from "@/lib/notifications";
+import { hasValidVipForWithdrawal } from "@/lib/vip-eligibility";
+import {
+  effectiveDepositMinimumCents,
+  getMinimumVipDepositCents,
+  MIN_WITHDRAW_CENTS,
+} from "@/lib/payment-limits";
 
 export const dynamic = "force-dynamic";
 
@@ -169,12 +176,23 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      if (amountCents < channel.minDepositCents) {
+      const vipMinimumCents = await getMinimumVipDepositCents();
+      if (vipMinimumCents === null) {
+        return NextResponse.json(
+          { error: "Aucun plan VIP actif. Les dépôts sont temporairement indisponibles." },
+          { status: 400 }
+        );
+      }
+      const minimumDepositCents = effectiveDepositMinimumCents(
+        channel.minDepositCents,
+        vipMinimumCents
+      );
+      if (amountCents < minimumDepositCents) {
         return NextResponse.json(
           {
             error: `Le dépôt minimum sur ${channel.name} est de $${(
-              channel.minDepositCents / 100
-            ).toFixed(2)}.`,
+              minimumDepositCents / 100
+            ).toFixed(2)} (palier VIP minimum).`,
           },
           { status: 400 }
         );
@@ -254,13 +272,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (amountCents < channel.minWithdrawCents || amountCents > 500000) {
+    if (amountCents < MIN_WITHDRAW_CENTS || amountCents > 500000) {
       return NextResponse.json(
-        {
-          error: `Le retrait doit être compris entre $${(
-            channel.minWithdrawCents / 100
-          ).toFixed(2)} et $5,000.00.`,
-        },
+        { error: "Le retrait doit être compris entre $5.00 et $5,000.00." },
         { status: 400 }
       );
     }
@@ -304,7 +318,31 @@ export async function POST(req: NextRequest) {
         .where(eq(users.id, current.id))
         .limit(1);
 
-      if (!freshUser || freshUser.balanceCents < amountCents) {
+      if (!freshUser?.activePlanCode) {
+        throw new Error("Un palier VIP actif est obligatoire pour effectuer un retrait.");
+      }
+
+      const [activeVip] = await tx
+        .select({
+          code: vipPlans.code,
+          isActive: vipPlans.isActive,
+          durationDays: vipPlans.durationDays,
+        })
+        .from(vipPlans)
+        .where(eq(vipPlans.code, freshUser.activePlanCode))
+        .limit(1);
+
+      if (
+        !activeVip ||
+        !hasValidVipForWithdrawal(
+          freshUser.planActivatedAt,
+          activeVip.durationDays,
+          activeVip.isActive
+        )
+      ) {
+        throw new Error("Votre palier VIP est inactif ou expiré. Activez un nouveau palier pour retirer.");
+      }
+      if (freshUser.balanceCents < amountCents) {
         throw new Error("Solde disponible ($) insuffisant.");
       }
 
